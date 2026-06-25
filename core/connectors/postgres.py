@@ -2,6 +2,7 @@ import psycopg2
 from psycopg2.extras import RealDictCursor
 from typing import List, Dict, Any, Tuple
 from .base import DatabaseConnector
+from .validator import QueryValidator
 
 class PostgresConnector(DatabaseConnector):
     def connect(self) -> None:
@@ -14,11 +15,13 @@ class PostgresConnector(DatabaseConnector):
         if self.connection or not self.connection.closed:
             self.connection.close()
 
-    def execute_query(self, query: str) -> Tuple[List[str], List[Dict[str, Any]]]:
+    def execute_query(self, query: str, allowed_tables: set) -> Tuple[List[str], List[Dict[str, Any]]]:
+        safe_query = QueryValidator.validate_query(query, allowed_tables)
+        
         self.connect()
         try:
             with self.connection.cursor(cursor_factory = RealDictCursor) as cursor:
-                cursor.execute(query)
+                cursor.execute(safe_query)
 
                 # Fetch column names from cursor description.
                 columns = [desc[0] for desc in cursor.description] if cursor.description else []
@@ -28,7 +31,7 @@ class PostgresConnector(DatabaseConnector):
 
                 return columns, rows
         except Exception as e:
-            raise Exception(f"PostgreSQL Execution ErrorL f{str(e)}")
+            raise Exception(f"PostgreSQL Execution Error: f{str(e)}")
         
     def get_schema(self, allowed_tables: set) -> Dict[str, str]:
         # Queries the information_schema to get DDL/schema info only tables user is authorized for.
