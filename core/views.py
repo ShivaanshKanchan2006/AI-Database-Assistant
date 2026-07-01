@@ -8,6 +8,7 @@ from django.conf import settings
 from .connectors.postgres import PostgresConnector
 from .connectors.validator import SecurityException
 from .ai.orchestrator import AIOrchestrator
+from .models import AuditLog
 
 # ONLY FOR TESTING
 DB_URI = "DATABASE_URI_REMOVED"
@@ -18,11 +19,14 @@ DB_URI = "DATABASE_URI_REMOVED"
 @require_POST
 def execute_ai_query(request):
     # Expectes a JSON payload: {"user_query": "..."}
+    user_question = ""
+    generated_sql = ""
+
     try:
         body = json.loads(request.body)
-        user_query = body.get("user_query", "")
+        user_question = body.get("user_query", "")
 
-        if not user_query:
+        if not user_question:
             return JsonResponse({"error": "No query provided."}, status = 400)
         
         # Retrieve User Permissions
@@ -36,14 +40,21 @@ def execute_ai_query(request):
         # Instantiate the connector.
         connector = PostgresConnector(connection_uri = DB_URI)
         # Sending query to LLM to generate raw sql.
-        raw_sql = AIOrchestrator.generate_sql(user_query = user_query, connector = connector, allowed_tables = allowed_tables)
+        generated_sql = AIOrchestrator.generate_sql(user_query = user_question, connector = connector, allowed_tables = allowed_tables)
         # Execute (Validation in inside the connector)
-        columns, rows = connector.execute_query(query = raw_sql, allowed_tables = allowed_tables)
+        columns, rows = connector.execute_query(query = generated_sql, allowed_tables = allowed_tables)
+        # Log Success
+        AuditLog.objects.create(
+            user = request.user if request.user.is_authenticated else None,
+            nl_prompt = user_question,
+            generated_sql = generated_sql,
+            execution_status = AuditLog.STATUS_SUCCESS
+        )
 
         # Return structured results.
         return JsonResponse({
             "status": "success",
-            "generated_sql": raw_sql,
+            "generated_sql": generated_sql,
             "data": {
                 "columns": columns,
                 "rows": rows,
@@ -53,14 +64,36 @@ def execute_ai_query(request):
     
     except SecurityException as se:
         # Catch custom AST/RBAC validation errors.
+        error_msg = str(se)
+
+        if user_question:
+            AuditLog.objects.create(
+                user = request.user if request.user.is_authenticated else None,
+                nl_prompt = user_question,
+                generated_sql = generated_sql,
+                execution_status = AuditLog.STATUS_BLOCKED,
+                error_message = error_msg
+            )
+
         return JsonResponse({
             "error": "Security Violation",
-            "details": str(se)
+            "details": error_msg
         },  status = 403)
     
     except Exception as e:
         # Catch generic errors.
+        error_msg = str(e)
+        
+        if user_question:
+            AuditLog.objects.create(
+                user = request.user if request.user.is_authenticated else None,
+                nl_prompt = user_question,
+                generated_sql = generated_sql,
+                execution_status = AuditLog.STATUS_ERROR,
+                error_message = error_msg
+            )
+
         return JsonResponse({
             "error": "Execution Failed",
-            "details": str(e)
+            "details": error_msg
         }, status = 500)
