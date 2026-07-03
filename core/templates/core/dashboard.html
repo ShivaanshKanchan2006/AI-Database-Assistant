@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Database Assistant</title>
+    {% load static %}
+    <link rel = "stylesheet" href = "{% static 'core/dashboard.css' %}">
+
+</head>
+<body>
+    <h1> AI Database Assistant </h1>
+    <p> Ask a question about your authorized data in plain English. </p>
+
+    <input type = "text" id = "nlQuery" class = "query-box" placeholder = "e.g, Show all purchase orders above 10 lakh...">
+    <button id = "askBtn" class = "btn" onclick = "executeAIQuery()"> Ask Database </button>
+    
+    <div id = "loading" style = "display: none; margin-top: 1rem;"> Thinking and translating to SQL...</div>
+    
+    <div id = "sqlContainer" class = "sql-output"></div>
+    <div id = "resultContainer"></div>
+
+    <script src = "{% static 'core/dashboard.js' %}"></script>
+</body>
+</html>

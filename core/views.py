@@ -4,6 +4,7 @@ from django.contrib.auth.decorators import login_required
 from django.views.decorators.http import require_POST
 from django.views.decorators.csrf import csrf_exempt
 from django.conf import settings
+from django.shortcuts import render
 
 from .connectors.postgres import PostgresConnector
 from .connectors.validator import SecurityException
@@ -43,6 +44,7 @@ def execute_ai_query(request):
         generated_sql = AIOrchestrator.generate_sql(user_query = user_question, connector = connector, allowed_tables = allowed_tables)
         # Execute (Validation in inside the connector)
         columns, rows = connector.execute_query(query = generated_sql, allowed_tables = allowed_tables)
+        
         # Log Success
         AuditLog.objects.create(
             user = request.user if request.user.is_authenticated else None,
@@ -97,3 +99,7 @@ def execute_ai_query(request):
             "error": "Execution Failed",
             "details": error_msg
         }, status = 500)
+
+def query_dashboard(request):
+    # Render the main frontend UI.
+    return render(request, "core/dashboard.html")
