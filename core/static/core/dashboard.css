@@ -1,17 +1,34 @@
 body {
     font-family: system-ui, -apple-system, sans-serif;
-    padding: 2rem;
-    max-width: 1200px;
-    margin: auto;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    height: 100vh;
 }
 
+/* Layout */
+.sidebar {
+    width: 300px;
+    background: #f8f9fa;
+    border-right: 1px solid #ddd;
+    padding: 1.5rem;
+    overflow-y: auto;
+}
+.main-content {
+    flex: 1;
+    padding: 2rem;
+    overflow-y: auto;
+    max-width: 1200px;
+}
+
+/*UI Elements*/
 .query-box {
     width: 100%;
     padding: 1rem;
     font-size: 1.1rem;
     margin-bottom: 1rem;
+    box-sizing: border-box;
 }
-
 .btn {
     padding: 0.75rem 1.5rem;
     background: #0056b3;
@@ -19,12 +36,37 @@ body {
     border: none;
     cursor: pointer;
     font-size: 1rem;
+    border-radius: 4px;
 }
-
 .btn:disabled {
     background: #ccc;
 }
 
+/* History Items */
+.history-item {
+    padding: 0.75rem;
+    background: white;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    margin-bottom: 0.5rem;
+    cursor: pointer;
+    transition: 0.2s;
+}
+.history-item:hover {
+    border-color: #0056b3;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+.history-time {
+    font-size: 0.8rem;
+    color: #666;
+    margin-bottom: 0.25rem;
+}
+.history-prompt {
+    font-size: 0.95rem;
+    font-weight: 500;
+}
+
+/* Outputs and Tables */
 .sql-output {
     background: #f4f4f4;
     padding: 1rem;
@@ -32,25 +74,28 @@ body {
     font-family: monospace;
     margin: 1rem 0;
     display: none;
+    white-space: pre-wrap;
 }
-
 table {
     width: 100%;
     border-collapse: collapse;
     margin-top: 1rem;
+    font-size: 0.9rem;
 }
-
 th, td {
     padding: 0.75rem;
     border: 1px solid #ddd;
     text-align: left;
 }
-
 th {
     background-color: #f8f9fa;
+    position: sticky;
+    top: 0;
 }
-
 .error {
     color: red;
     font-weight: bold;
+    padding: 1rem;
+    background: #fee;
+    border-left: 4px solid red;
 }

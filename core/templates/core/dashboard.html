@@ -9,16 +9,26 @@
 
 </head>
 <body>
-    <h1> AI Database Assistant </h1>
-    <p> Ask a question about your authorized data in plain English. </p>
+    <div class = "sidebar">
+        <h3> Recent Queries </h3>
+        <p style = "font-size: 0.85rem; color: #666;"> Click any past query to re-run it. </p>
+        <div id = "historyContainer">
+            <p style = "color: #888;"> Loading history... </p>
+        </div>
+    </div>
 
-    <input type = "text" id = "nlQuery" class = "query-box" placeholder = "e.g, Show all purchase orders above 10 lakh...">
-    <button id = "askBtn" class = "btn" onclick = "executeAIQuery()"> Ask Database </button>
-    
-    <div id = "loading" style = "display: none; margin-top: 1rem;"> Thinking and translating to SQL...</div>
-    
-    <div id = "sqlContainer" class = "sql-output"></div>
-    <div id = "resultContainer"></div>
+    <div class = "main-content">
+        <h1> AI Database Assistant </h1>
+        <p> Ask a question about your authorized data in plain English. </p>
+
+        <input type = "text" id = "nlQuery" class = "query-box" placeholder = "e.g, Show all purchase orders above 10 lakh...">
+        <button id = "askBtn" class = "btn" onclick = "executeAIQuery()"> Ask Database </button>
+        
+        <div id = "loading" style = "display: none; margin-top: 1rem;"> Thinking and translating to SQL...</div>
+        
+        <div id = "sqlContainer" class = "sql-output"></div>
+        <div id = "resultContainer"></div>
+    </div>
 
     <script src = "{% static 'core/dashboard.js' %}"></script>
 </body>

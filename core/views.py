@@ -1,10 +1,11 @@
 import json
 from django.http import JsonResponse
 from django.contrib.auth.decorators import login_required
-from django.views.decorators.http import require_POST
+from django.views.decorators.http import require_POST, require_GET
 from django.views.decorators.csrf import csrf_exempt
 from django.conf import settings
 from django.shortcuts import render
+from django.utils.timezone import localtime
 
 from .connectors.postgres import PostgresConnector
 from .connectors.validator import SecurityException
@@ -103,3 +104,26 @@ def execute_ai_query(request):
 def query_dashboard(request):
     # Render the main frontend UI.
     return render(request, "core/dashboard.html")
+
+@require_GET
+def get_query_history(request):
+    try:
+        # logs = AuditLog.objects.filter(user = request.user, execution_status = AuditLog.STATUS_SUCCESS).order_by("-timestamp")[:10]
+        logs = AuditLog.objects.filter(execution_status = AuditLog.STATUS_SUCCESS).order_by("-timestamp")[:10]
+
+        history_data = [
+            {
+                "id": log.id,
+                "prompt": log.nl_prompt,
+                "time": localtime(log.timestamp).strftime("%b %d, %H:%M")
+            }
+            for log in logs
+        ]
+
+        return JsonResponse({
+            "status": "success",
+            "history": history_data
+        }, status = 200)
+    
+    except Exception as e:
+        return JsonResponse({"error": str(e)}, status = 500)

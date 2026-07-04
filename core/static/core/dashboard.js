@@ -1,3 +1,39 @@
+document.addEventListener("DOMContentLoaded", fetchHistory);
+
+async function fetchHistory() {
+    const container = document.getElementById("historyContainer");
+    try{
+        const response = await fetch('/api/query-history/');
+        const data = await response.json();
+        if (data.status === "success" && data.history.length > 0) {
+            container.innerHTML = "";
+            data.history.forEach(log => {
+                const item = document.createElement("div");
+                item.className = "history-item";
+                item.onclick = () => reRunQuery(log.prompt);
+
+                item.innerHTML = `
+                    <div class = "history-time"> ${log.time} </div>
+                    <div class = "history-prompt"> ${log.prompt} </div>
+                `;
+                container.appendChild(item);
+            });
+        }
+        else {
+            container.innerHTML = '<p style = "color: #888;"> No successful queries yet. </p>';
+        }
+    }
+    catch (error) {
+        container.innerHTML = '<p style = "color: red;"> Failed to load history. </p>';
+    }
+}
+
+function reRunQuery(promptText) {
+    const input = document.getElementById("nlQuery");
+    input.value = promptText;
+    executeAIQuery();
+}
+
 async function executeAIQuery() {
     const question = document.getElementById("nlQuery").value;
     const btn = document.getElementById("askBtn");
@@ -23,7 +59,6 @@ async function executeAIQuery() {
         });
 
         const data = await response.json();
-
         if (!response.ok) {
             throw new Error(data.error || "An unknown error occurred.");
         }
@@ -39,6 +74,7 @@ async function executeAIQuery() {
         else {
             resultContainer.innerHTML = "<p> No Result found for this query. </p>";
         }
+        await fetchHistory();
     }
     catch (error) {
         resultContainer.innerHTML = `<p class = "error"> Execution Blocked: ${error.message} </p>`;
