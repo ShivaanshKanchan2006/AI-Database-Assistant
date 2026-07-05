@@ -1,5 +1,22 @@
 document.addEventListener("DOMContentLoaded", fetchHistory);
 
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie != "") {
+        console.log(document.cookie);
+        const cookies = document.cookie.split(";");
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+
+            if (cookie.substring(0, name.length + 1) === (name + "=")) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+
 async function fetchHistory() {
     const container = document.getElementById("historyContainer");
     try{
@@ -35,6 +52,7 @@ function reRunQuery(promptText) {
 }
 
 async function executeAIQuery() {
+    const csrftoken = getCookie("csrftoken");
     const question = document.getElementById("nlQuery").value;
     const btn = document.getElementById("askBtn");
     const loading = document.getElementById("loading");
@@ -54,6 +72,7 @@ async function executeAIQuery() {
             method: "POST",
             headers: {
                 'Content-type': 'application/json',
+                'X-CSRFToken': csrftoken
             },
             body: JSON.stringify({user_query: question})
         });

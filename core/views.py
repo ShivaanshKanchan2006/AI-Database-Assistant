@@ -16,8 +16,8 @@ from .models import AuditLog
 DB_URI = "DATABASE_URI_REMOVED"
 
 # ONLY FOR TESTING
-#@login_required
-@csrf_exempt
+#@csrf_exempt
+@login_required
 @require_POST
 def execute_ai_query(request):
     # Expectes a JSON payload: {"user_query": "..."}
@@ -32,10 +32,10 @@ def execute_ai_query(request):
             return JsonResponse({"error": "No query provided."}, status = 400)
         
         # Retrieve User Permissions
-        #user = request.user
-        #allowed_tables = user.get_allowed_tables()
+        user = request.user
+        allowed_tables = user.get_allowed_tables()
         # ONLY FOR TESTING
-        allowed_tables = {"parts_master",}
+        #allowed_tables = {"parts_master",}
         if not allowed_tables:
             return JsonResponse({"error": "User has no table access permissions."}, status = 403)
         
@@ -108,8 +108,8 @@ def query_dashboard(request):
 @require_GET
 def get_query_history(request):
     try:
-        # logs = AuditLog.objects.filter(user = request.user, execution_status = AuditLog.STATUS_SUCCESS).order_by("-timestamp")[:10]
-        logs = AuditLog.objects.filter(execution_status = AuditLog.STATUS_SUCCESS).order_by("-timestamp")[:10]
+        logs = AuditLog.objects.filter(user = request.user, execution_status = AuditLog.STATUS_SUCCESS).order_by("-timestamp")[:10]
+        #logs = AuditLog.objects.filter(execution_status = AuditLog.STATUS_SUCCESS).order_by("-timestamp")[:10]
 
         history_data = [
             {
