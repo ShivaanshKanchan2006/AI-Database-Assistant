@@ -123,3 +123,6 @@ STATIC_URL = 'static/'
 LOGIN_URL = 'login'
 LOGIN_REDIRECT_URL = 'query_dashboard'
 LOGOUT_REDIRECT_URL = 'login'
+
+# User Session expired on browser close.
+SESSION_EXPIRE_AT_BROWSER_CLOSE = True

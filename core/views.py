@@ -15,8 +15,11 @@ from .models import AuditLog
 # ONLY FOR TESTING
 DB_URI = "DATABASE_URI_REMOVED"
 
-# ONLY FOR TESTING
-#@csrf_exempt
+@login_required
+def query_dashboard(request):
+    # Render the main frontend UI.
+    return render(request, "core/dashboard.html")
+
 @login_required
 @require_POST
 def execute_ai_query(request):
@@ -34,8 +37,6 @@ def execute_ai_query(request):
         # Retrieve User Permissions
         user = request.user
         allowed_tables = user.get_allowed_tables()
-        # ONLY FOR TESTING
-        #allowed_tables = {"parts_master",}
         if not allowed_tables:
             return JsonResponse({"error": "User has no table access permissions."}, status = 403)
         
@@ -101,15 +102,10 @@ def execute_ai_query(request):
             "details": error_msg
         }, status = 500)
 
-def query_dashboard(request):
-    # Render the main frontend UI.
-    return render(request, "core/dashboard.html")
-
 @require_GET
 def get_query_history(request):
     try:
         logs = AuditLog.objects.filter(user = request.user, execution_status = AuditLog.STATUS_SUCCESS).order_by("-timestamp")[:10]
-        #logs = AuditLog.objects.filter(execution_status = AuditLog.STATUS_SUCCESS).order_by("-timestamp")[:10]
 
         history_data = [
             {
