@@ -1,0 +1,45 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block page_title %}AI Database Assistant{% endblock %}</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="{% static 'css/base.css' %}">
+  <link rel="stylesheet" href="{% static 'css/layout.css' %}">
+  <link rel="stylesheet" href="{% static 'css/components.css' %}">
+  <link rel="stylesheet" href="{% static 'css/chat.css' %}">
+  <link rel="stylesheet" href="{% static 'css/database.css' %}">
+  <link rel="stylesheet" href="{% static 'css/utilities.css' %}">
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+  <div id="main-layout">
+
+    {% include "components/navbar.html" %}
+
+    <div id="app-body">
+
+      <aside id="sidebar" aria-label="Section navigation">
+        {% block sidebar %}{% endblock %}
+      </aside>
+
+      <main id="content">
+        {% block content %}{% endblock %}
+      </main>
+
+    </div>
+
+  </div>
+
+  {% block extra_js %}
+  <!-- Page-specific JavaScript is loaded here by child templates. -->
+  {% endblock %}
+
+</body>
+</html>

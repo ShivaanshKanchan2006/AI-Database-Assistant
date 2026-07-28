@@ -1,0 +1,68 @@
+{# ==========================================================================
+   Database Viewer — main data table
+   Expects context: `columns` (list of column names) and
+   `rows` -> list of { "id": <row id>, "cells": [ {"column": "customer_id", "value": "CUST-1042"}, ... ] }
+   ========================================================================== #}
+<div id="table-wrapper">
+  {% if rows %}
+  <table id="database-table-main" aria-describedby="pagination-summary">
+    <thead id="table-header">
+      <tr>
+        <th scope="col" class="cell-checkbox">
+          <input type="checkbox" id="select-all-rows" aria-label="Select all rows">
+        </th>
+        {% for column in columns %}
+        <th scope="col" id="column-header-{{ column }}" data-column="{{ column }}" aria-sort="none" tabindex="0">
+          <div class="th-inner">
+            <span class="th-label">{{ column }}</span>
+            <span class="th-controls">
+              <button type="button" class="icon-btn" id="sort-{{ column }}" aria-label="Sort by {{ column }}" style="width:20px;height:20px;">
+                <svg class="th-sort-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="m7 15 5 5 5-5"></path>
+                  <path d="m7 9 5-5 5 5"></path>
+                </svg>
+              </button>
+              <button type="button" class="icon-btn" id="filter-{{ column }}" aria-label="Filter {{ column }}" aria-haspopup="true" style="width:20px;height:20px;">
+                <svg class="th-filter-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M22 3H2l8 9.46V19l4 2v-8.54L22 3z"></path>
+                </svg>
+              </button>
+            </span>
+            <span class="th-resize-handle" id="resize-{{ column }}" role="separator" aria-orientation="vertical" aria-label="Resize {{ column }} column"></span>
+          </div>
+        </th>
+        {% endfor %}
+      </tr>
+    </thead>
+    <tbody id="table-body">
+      {% for row in rows %}
+      <tr data-row-id="{{ row.id }}" id="table-row-{{ row.id }}">
+        <td class="cell-checkbox">
+          <input type="checkbox" class="row-select-checkbox" id="select-row-{{ row.id }}" aria-label="Select row {{ row.id }}">
+        </td>
+        {% for cell in row.cells %}
+        <td data-column="{{ cell.column }}" {% if cell.is_numeric %}class="cell-numeric"{% endif %}>
+          {% if cell.value == None %}
+            <span class="cell-null">NULL</span>
+          {% else %}
+            {{ cell.value }}
+          {% endif %}
+        </td>
+        {% endfor %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty-state" id="no-database-results-empty-state">
+    <div class="empty-state-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="7"></circle>
+        <path d="m21 21-4.35-4.35"></path>
+      </svg>
+    </div>
+    <p class="empty-state-title">No matching records</p>
+    <p class="empty-state-description">Try adjusting your search or filters, or select a different table from the sidebar.</p>
+  </div>
+  {% endif %}
+</div>

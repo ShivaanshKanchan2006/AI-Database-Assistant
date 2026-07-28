@@ -1,0 +1,207 @@
+/* ==========================================================================
+   layout.css
+   Application shell: top navigation, sidebar + content grid.
+   Desktop-first, min-width 1280px, scales up on larger screens.
+   ========================================================================== */
+
+#main-layout {
+  display: grid;
+  grid-template-rows: var(--navbar-height) 1fr;
+  height: 100vh;
+  background: var(--color-bg);
+}
+
+/* --------------------------------------------------------------------------
+   Top navigation bar
+   -------------------------------------------------------------------------- */
+#top-navbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--navbar-height);
+  padding: 0 var(--space-5);
+  background: var(--color-sidebar);
+  border-bottom: 1px solid var(--color-border);
+  position: relative;
+  z-index: 40;
+}
+
+.navbar-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.navbar-logo {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(155deg, var(--color-accent) 0%, #2563EB 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06) inset;
+}
+
+.navbar-logo svg {
+  width: 18px;
+  height: 18px;
+  color: #fff;
+}
+
+.navbar-title {
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--color-text);
+  white-space: nowrap;
+}
+
+.navbar-nav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 4px;
+  background: rgba(0, 0, 0, 0.2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.navbar-nav-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 7px 14px;
+  border-radius: var(--radius-sm);
+  color: var(--color-text-secondary);
+  font-size: var(--fs-small);
+  font-weight: 500;
+  transition: color var(--transition-fast), background var(--transition-fast);
+}
+
+.navbar-nav-item svg {
+  width: 16px;
+  height: 16px;
+}
+
+.navbar-nav-item:hover {
+  color: var(--color-text);
+  background: var(--color-hover);
+  text-decoration: none;
+}
+
+.navbar-nav-item[aria-current="page"] {
+  color: var(--color-text-on-accent);
+  background: var(--color-accent);
+}
+
+.navbar-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.navbar-icon-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-sm);
+  color: var(--color-text-secondary);
+  transition: color var(--transition-fast), background var(--transition-fast);
+}
+
+.navbar-icon-button:hover {
+  color: var(--color-text);
+  background: var(--color-hover);
+}
+
+.navbar-icon-button svg {
+  width: 18px;
+  height: 18px;
+}
+
+.navbar-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-full);
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--fs-small);
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+/* --------------------------------------------------------------------------
+   Shell body: sidebar + main content
+   -------------------------------------------------------------------------- */
+#app-body {
+  display: grid;
+  grid-template-columns: var(--sidebar-width) 1fr;
+  min-height: 0;
+  height: 100%;
+}
+
+#sidebar {
+  background: var(--color-sidebar);
+  border-right: 1px solid var(--color-border);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+}
+
+#content {
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* --------------------------------------------------------------------------
+   Generic sidebar internal structure (shared by chat + database sidebars)
+   -------------------------------------------------------------------------- */
+.sidebar-header {
+  padding: var(--space-5) var(--space-4) var(--space-3);
+  flex-shrink: 0;
+}
+
+.sidebar-header .section-title {
+  margin-bottom: var(--space-3);
+}
+
+.sidebar-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0 var(--space-3) var(--space-3);
+  min-height: 0;
+}
+
+.sidebar-footer {
+  flex-shrink: 0;
+  padding: var(--space-3) var(--space-3) var(--space-4);
+  border-top: 1px solid var(--color-border);
+}
+
+/* --------------------------------------------------------------------------
+   Responsive scaling — desktop-first, min 1280px, roomier above 1600px
+   -------------------------------------------------------------------------- */
+@media (min-width: 1600px) {
+  :root {
+    --sidebar-width: 300px;
+  }
+
+  #content > .view-inner {
+    max-width: 1440px;
+    margin: 0 auto;
+    width: 100%;
+  }
+}

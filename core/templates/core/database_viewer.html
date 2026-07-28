@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block page_title %}Database Viewer · AI Database Assistant{% endblock %}
+
+{% block sidebar %}
+  {% include "components/sidebar_database.html" %}
+{% endblock %}
+
+{% block content %}
+{# Expects context: selected_table, columns, rows, total_rows, current_page, total_pages, rows_per_page #}
+<div id="database-view">
+
+  <header class="database-view-header">
+    <div class="database-view-heading">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+        <path d="M3 9h18M3 15h18M9 3v18"></path>
+      </svg>
+      <h1 class="page-title" id="database-selected-table-name">{{ selected_table|default:"customers" }}</h1>
+      <span class="badge badge-success" id="database-connection-status">
+        <span class="badge-dot"></span>
+        Connected
+      </span>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <span class="text-meta" id="database-row-total">{{ total_rows|default:"8,420" }} total rows</span>
+    </div>
+  </header>
+
+  <div id="table-toolbar">
+    <div class="input-shell" id="database-search-input-shell" style="width: 280px;">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="11" cy="11" r="7"></circle>
+        <path d="m21 21-4.35-4.35"></path>
+      </svg>
+      <input type="search" id="database-search-input" placeholder="Search {{ selected_table|default:'customers' }}" aria-label="Search table data">
+    </div>
+
+    <button type="button" id="database-filter-button" class="btn btn-secondary">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M22 3H2l8 9.46V19l4 2v-8.54L22 3z"></path>
+      </svg>
+      Filter
+    </button>
+
+    <button type="button" id="column-selector" class="btn btn-secondary" aria-haspopup="true" aria-expanded="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="3" y="3" width="7" height="18" rx="1"></rect>
+        <rect x="14" y="3" width="7" height="18" rx="1"></rect>
+      </svg>
+      Columns
+    </button>
+
+    <div class="toolbar-spacer"></div>
+
+    <button type="button" id="database-refresh-button" class="icon-btn" aria-label="Refresh table data">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M21 12a9 9 0 1 1-3-6.7"></path>
+        <path d="M21 3v6h-6"></path>
+      </svg>
+    </button>
+
+    <div class="toolbar-divider"></div>
+
+    <button type="button" id="database-export-button" class="btn btn-secondary">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+        <path d="M7 10l5 5 5-5"></path>
+        <path d="M12 15V3"></path>
+      </svg>
+      Export
+    </button>
+  </div>
+
+  {% include "components/table_view.html" %}
+
+  <footer id="pagination">
+    <span class="pagination-summary" id="pagination-summary">
+      Showing <strong>{{ page_start|default:"1" }}–{{ page_end|default:"50" }}</strong> of <strong>{{ total_rows|default:"8,420" }}</strong> rows
+    </span>
+
+    <div class="pagination-controls">
+      <div class="rows-per-page-group">
+        <label for="rows-per-page">Rows per page</label>
+        <select id="rows-per-page">
+          <option value="25">25</option>
+          <option value="50" selected>50</option>
+          <option value="100">100</option>
+          <option value="250">250</option>
+        </select>
+      </div>
+
+      <div class="pagination-nav">
+        <button type="button" id="previous-page" class="icon-btn" aria-label="Previous page" {% if current_page == 1 %}disabled{% endif %}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m15 18-6-6 6-6"></path>
+          </svg>
+        </button>
+        <span id="page-number">{{ current_page|default:"1" }} / {{ total_pages|default:"169" }}</span>
+        <button type="button" id="next-page" class="icon-btn" aria-label="Next page">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m9 18 6-6-6-6"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </footer>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<!-- static/js/database_viewer.js will connect: search-as-you-type, sort/filter headers,
+     pagination, row selection, column visibility, resize handles, CSV/Excel export. -->
+{% endblock %}

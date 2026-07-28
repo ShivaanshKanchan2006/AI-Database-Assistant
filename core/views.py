@@ -18,7 +18,7 @@ DB_URI = "DATABASE_URI_REMOVED"
 @login_required
 def query_dashboard(request):
     # Render the main frontend UI.
-    return render(request, "core/dashboard.html")
+    return render(request, "core/base.html")
 
 @login_required
 @require_POST
