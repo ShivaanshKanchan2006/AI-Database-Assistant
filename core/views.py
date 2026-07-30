@@ -13,7 +13,7 @@ from .ai.orchestrator import AIOrchestrator
 from .models import AuditLog
 
 # ONLY FOR TESTING
-DB_URI = "DATABASE_URI_REMOVED"
+DB_URI = "<DB_CONNECTION_URL>" #Put your postgreSQL connection url here.
 
 @login_required
 def query_dashboard(request):
