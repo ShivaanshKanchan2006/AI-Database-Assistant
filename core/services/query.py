@@ -5,6 +5,7 @@ import psycopg2
 from django.conf import settings
 from core.models import AuditLog
 from core.ai.orchestrator import AIOrchestrator
+from deployment.presets import DemoPromptError
 from core.connectors.postgres import PostgresConnector
 from core.connectors.validator import SecurityException
 
@@ -66,6 +67,8 @@ def execute(user, prompt, context=None):
                 "columns": columns, "row_count": len(rows), "column_count": len(columns),
                 "query_type": "SELECT", "truncated": truncated, "rows": serialize_rows(rows),
             }
+    except DemoPromptError as exc:
+        status, code, error = AuditLog.STATUS_ERROR, 422, str(exc)
     except SecurityException as exc:
         status, code, error = AuditLog.STATUS_BLOCKED, 403, str(exc)
     except TimeoutError:

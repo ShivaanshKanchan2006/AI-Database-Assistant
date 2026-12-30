@@ -6,6 +6,9 @@ from .prompt_builder import PromptBuilder
 class AIOrchestrator:
     @classmethod
     def generate_sql(cls, user_query, connector, allowed_tables, context=None):
+        if getattr(settings, "DEMO_MODE", False):
+            from deployment.presets import generate
+            return generate(user_query)
         system_prompt = PromptBuilder.build_system_prompt(connector, allowed_tables)
         payload = {
             "model": settings.OLLAMA_MODEL,

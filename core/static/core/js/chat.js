@@ -164,7 +164,7 @@ document.addEventListener('DOMContentLoaded', () => {
         } catch(err) { status('chat-status',err.message); }
     });
     request('/api/health/').then(data => {
-        $('chat-model-badge').textContent=data.database==='connected' && data.ai==='ready'?'Database and AI ready':'Check connections in Settings';
+        $('chat-model-badge').textContent=data.ai==='preset_demo'?'Preset SQL demo (no AI)':data.database==='connected' && data.ai==='ready'?'Database and AI ready':'Check connections in Settings';
     }).catch(() => {$('chat-model-badge').textContent='Connection status unavailable';});
     syncInput();
     if (/^\d+$/.test(params.get('chat')||'')) openChat(params.get('chat')); else refreshList();

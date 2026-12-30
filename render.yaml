@@ -1,0 +1,32 @@
+services:
+  - type: web
+    name: ai-database-assistant-demo
+    runtime: python
+    plan: free
+    region: singapore
+    branch: demo-hosting
+    autoDeployTrigger: "off"
+    buildCommand: pip install -r requirements.txt -r deployment/requirements.txt && python manage.py collectstatic --noinput --settings=deployment.settings
+    startCommand: python -m deployment.boot
+    healthCheckPath: /login/
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.12
+      - key: DJANGO_DEBUG
+        value: "0"
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DEMO_READER_PASSWORD
+        generateValue: true
+      - key: DEMO_PASSWORD
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: ai-database-assistant-demo-db
+          property: connectionString
+databases:
+  - name: ai-database-assistant-demo-db
+    plan: free
+    region: singapore
+    databaseName: assistant_demo
+    ipAllowList: []

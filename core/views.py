@@ -102,7 +102,7 @@ def query_dashboard(request):
 @ensure_csrf_cookie
 @require_GET
 def chat_page(request):
-    return render(request, "core/chat.html", {"active_page": "chat"})
+    return render(request, "core/chat.html", {"active_page": "chat", "demo_mode": getattr(settings, "DEMO_MODE", False)})
 
 
 @login_required
@@ -120,7 +120,7 @@ def database_page(request):
 @ensure_csrf_cookie
 @require_GET
 def settings_page(request):
-    return render(request, "core/settings.html", {"active_page": "settings", "model": settings.OLLAMA_MODEL,
+    return render(request, "core/settings.html", {"active_page": "settings", "model": settings.OLLAMA_MODEL, "demo_mode": getattr(settings, "DEMO_MODE", False),
                                                   "roles": request.user.roles.all(),
                                                   "tables": sorted(request.user.get_allowed_tables())})
 
@@ -323,6 +323,8 @@ def health(request):
                 database = "connected"
         except Exception:
             pass
+    if getattr(settings, "DEMO_MODE", False):
+        return JsonResponse({"database": database, "ai": "preset_demo", "model": settings.OLLAMA_MODEL})
     ai = "offline"
     try:
         response = requests.get(f"{settings.OLLAMA_URL}/api/tags", timeout=(2, 3))

@@ -12,7 +12,7 @@
     <h2>Profile</h2><dl><dt>Username</dt><dd>{{ user.username }}</dd><dt>Employee ID</dt><dd>{{ user.employee_id|default:"Not assigned" }}</dd><dt>Email</dt><dd>{{ user.email|default:"Not set" }}</dd></dl>
   </section>
   <section id="connections" class="app-panel">
-    <h2>Connections</h2><dl><dt>PostgreSQL</dt><dd id="settings-db-status">Checking…</dd><dt>Ollama</dt><dd id="settings-ai-status">Checking…</dd><dt>Model</dt><dd>{{ model }}</dd></dl>
+    <h2>Connections</h2><dl><dt>PostgreSQL</dt><dd id="settings-db-status">Checking…</dd><dt>{% if demo_mode %}Query provider{% else %}Ollama{% endif %}</dt><dd id="settings-ai-status">Checking…</dd><dt>Model</dt><dd>{{ model }}</dd></dl>
     <button type="button" class="btn btn-secondary" id="settings-refresh">Refresh status</button><p class="text-meta">Server connection settings are managed by the administrator.</p>
   </section>
   <section id="permissions" class="app-panel">

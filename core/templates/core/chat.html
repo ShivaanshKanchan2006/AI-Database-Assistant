@@ -53,7 +53,7 @@
         </svg>
       </div>
       <p class="empty-state-title">Ask a question about your database</p>
-      <p class="empty-state-description">Try "Which customers had the highest order value last month?" or "Show me products low on inventory."</p>
+      <p class="empty-state-description">{% if demo_mode %}Preset SQL demo (no AI model). Try "Show customers", "Show orders", "Total sales", or "Show me products low on inventory."{% else %}Try "Which customers had the highest order value last month?" or "Show me products low on inventory."{% endif %}</p>
     </div>
     {% endif %}
   </div>
