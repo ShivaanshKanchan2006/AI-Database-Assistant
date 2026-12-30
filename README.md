@@ -12,11 +12,11 @@ AI Database Assistant is a local-first, role-aware natural language interface fo
 
 [Features](#features) · [Architecture](#architecture) · [Quick start](#quick-start) · [Security](#security-model) · [Testing](#testing) · [Roadmap](#roadmap)
 
-> **Project status:** The integrated interface and PostgreSQL query pipeline are implemented and regression-tested. This is a working development prototype, not a security-certified production service. PostgreSQL is the supported database today.
+> **Project status:** Under active development. The PostgreSQL query pipeline and integrated frontend are regression-tested. Real-model evaluation and production hardening are planned.
 
 ## Why this project?
 
-Database exploration normally requires SQL knowledge and direct database access. This project gives an authenticated user two complementary ways to interact with the same permitted data: a natural-language chat interface and a structured table viewer. Unlike sending arbitrary model output directly to a database, each generated query passes through an explicit validation and authorization pipeline.
+The goal of AI Database Assistant is to make database exploration accessible without giving users unrestricted database access. Users can explore their permitted data through natural-language chat or a structured database viewer. Every AI-generated query passes through SQL validation and authorization before execution.
 
 ## Features
 
@@ -30,15 +30,6 @@ Database exploration normally requires SQL knowledge and direct database access.
 | **Audit trail** | Records query prompts, generated SQL, outcomes and errors, including blocked attempts. |
 | **Local-first inference** | No cloud AI API key is required for the default Ollama configuration. |
 | **Responsive interface** | Desktop chat and database workspace with compact navigation on smaller screens. |
-
-Example questions (adjust these to match your database schema):
-
-- Show me the five customers with the highest total order value.
-- Which products are low on inventory?
-- What was the total sales amount by month?
-- Now sort those results by amount in descending order.
-
-The model must generate a valid, authorized query; these are examples, not guaranteed results for every schema.
 
 ## Architecture
 
@@ -62,7 +53,7 @@ flowchart TD
 
 **Request flow:** Authenticate → resolve allowed tables → retrieve the permitted schema → generate SQL → validate and authorize → execute with a read-only PostgreSQL role → display results and record an audit outcome.
 
-The application database is separate from the queried business database. Local setup uses SQLite for accounts, roles, conversations and audit records. Raw returned business rows are not persisted in chat history; regenerate an historical answer to retrieve fresh, authorized results.
+The application database is separate from the queried business database. Local setup uses SQLite for accounts, roles, conversations and audit records. Raw returned business rows are not persisted in chat history; regenerate a historical answer to retrieve fresh, authorized results.
 
 ### Tech stack
 
@@ -250,15 +241,15 @@ For Windows without an activated virtual environment, use `.\.venv\Scripts\pytho
 
 For the complete integration suite, initialize a **disposable empty PostgreSQL test database** as an administrator using [tests/postgres_fixture.sql](tests/postgres_fixture.sql), configure a password for its `assistant_reader` role, and set `TEST_BUSINESS_DB_URI` to that role's URI. Then rerun the Django tests. Never execute this fixture against production.
 
-CI verifies Django configuration and migrations, real PostgreSQL queries and permissions, the Ollama-compatible HTTP contract, chat isolation, XSS/CSRF defenses, export behavior, and frontend DOM interactions. The merge validation completed 21 Django and 5 frontend tests. Test coverage verifies the integration contract, not the quality of a real language model's SQL output.
+CI verifies Django configuration and migrations, real PostgreSQL queries and permissions, the Ollama-compatible HTTP contract, chat isolation, XSS/CSRF defenses, export behavior, and frontend DOM interactions. The integration suite includes 21 Django tests and 5 frontend tests. Real-model SQL accuracy is a separate evaluation milestone.
 
 ## Deployment
 
-Local development and normal application code live on `master`. The separate [demo-hosting branch](https://github.com/ShivaanshKanchan2006/AI-Database-Assistant/tree/demo-hosting) contains an authenticated Render demo deployment with synthetic PostgreSQL data and a clearly labeled preset SQL provider. This temporary demo does not use a live LLM or real enterprise data; its free database is time-limited. Deployment-specific settings are intentionally not merged into the application branch.
+The main application is maintained on `master`. The separate [demo-hosting branch](https://github.com/ShivaanshKanchan2006/AI-Database-Assistant/tree/demo-hosting) contains an authenticated Render demo deployment with synthetic PostgreSQL data and a clearly labeled preset SQL provider. This temporary demo does not use a live LLM or real enterprise data; its free database is time-limited. Demo-specific configuration is isolated from the main application.
 
 ## Roadmap
 
-The next milestone is to turn the connected prototype into a measurable, reliable database copilot, **before** expanding to more database engines.
+Development is focused on improving AI query reliability, strengthening security, and expanding analytical capabilities before introducing additional database engines.
 
 | Priority | Milestone | Completion criteria |
 | --- | --- | --- |
@@ -269,10 +260,10 @@ The next milestone is to turn the connected prototype into a measurable, reliabl
 | P2 | Result analysis | Add optional charts, aggregate summaries and saved queries derived from actual authorized results, with clear result provenance. |
 | P3 | Multiple database connectors | Formalize connector capabilities and add independent validation policies per dialect; consider Oracle and other engines only after PostgreSQL has a reliable benchmark. |
 
-Future capabilities are proposals, not features already implemented.
-
 ## Contributing
 
 Use focused branches and pull requests. Include tests for behavior changes, preserve the SQL authorization boundary, and run both Django and frontend tests before requesting a merge. Report suspected vulnerabilities privately rather than publishing secrets or live database details in an issue.
 
-The repository does not currently declare a license; consult the owner before redistributing its code.
+## License
+
+No license has been specified yet. Permission is required to reuse or redistribute this code beyond the rights provided by GitHub's terms.
