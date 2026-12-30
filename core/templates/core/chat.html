@@ -1,28 +1,29 @@
-{% extends "base.html" %}
+{% extends "core/base.html" %}
 {% load static %}
 
 {% block page_title %}Chat · AI Database Assistant{% endblock %}
 
 {% block sidebar %}
-  {% include "components/sidebar_chat.html" %}
+  {% include "core/components/sidebar_chat.html" %}
 {% endblock %}
 
 {% block content %}
 {# Expects context: chats (sidebar), active_chat, messages (list of message objects) #}
-<div id="chat-container">
+<div id="chat-container" data-new-url="{% url 'send_message' %}">
 
   <header class="chat-view-header">
     <div class="flex items-center gap-2">
       <h1 class="page-title" id="active-chat-title">{{ active_chat.title|default:"New conversation" }}</h1>
     </div>
-    <span class="badge badge-accent" id="chat-model-badge">Connected to production DB</span>
+    <span class="badge badge-accent" id="chat-model-badge">Checking connections…</span>
   </header>
 
+  <template id="chat-loading-template">{% include "core/components/loading_skeleton.html" with skeleton_type="chat" %}</template>
   <div id="conversation-list" role="log" aria-live="polite" aria-label="Conversation">
     {% if messages %}
     <div class="conversation-inner">
       {% for message in messages %}
-        {% include "components/chat_message.html" with message=message %}
+        {% include "core/components/chat_message.html" with message=message %}
       {% endfor %}
 
       {% if is_generating %}
@@ -57,6 +58,7 @@
     {% endif %}
   </div>
 
+  <div id="chat-status" class="app-status" role="status" hidden></div>
   <div class="chat-input-region">
     <form id="chat-input-form" method="post" action="{% url 'send_message' %}">
       {% csrf_token %}
@@ -67,6 +69,7 @@
           </svg>
         </button>
 
+        <input type="file" id="chat-file-input" accept=".txt,.csv,.md,.sql,.json,text/plain,text/csv" hidden>
         <div class="chat-textarea-shell">
           <textarea
             id="chat-textarea"
@@ -95,6 +98,5 @@
 {% endblock %}
 
 {% block extra_js %}
-<!-- static/js/chat.js will connect: textarea auto-grow, character counter, send-on-enter,
-     scroll-to-bottom on new message, database result card toggle analytics, copy/regenerate/feedback actions. -->
+<script src="{% static 'core/js/chat.js' %}" defer></script>
 {% endblock %}

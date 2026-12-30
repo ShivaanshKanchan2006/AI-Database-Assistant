@@ -1,8 +1,8 @@
 {% load static %}
-{# ==========================================================================
+{% comment %} ==========================================================================
    Top navigation bar
    Expects an optional `active_page` context variable: "chat" | "database" | "settings"
-   ========================================================================== #}
+   ========================================================================== {% endcomment %}
 <header id="top-navbar" role="banner">
 
   <div class="navbar-brand">
@@ -41,8 +41,8 @@
   </nav>
 
   <div class="navbar-actions">
-    <button type="button" id="nav-profile" class="navbar-avatar" aria-label="View profile for {{ user.username|default:'Priya Nair' }}" aria-haspopup="menu">
-      {{ user.username|default:"Priya Nair"|slice:":1"|upper }}
+    <button type="button" id="nav-profile" class="navbar-avatar" aria-label="View profile for {{ user.username }}" aria-haspopup="menu">
+      {{ user.username|slice:":1"|upper }}
     </button>
     <button type="button" id="nav-menu" class="navbar-icon-button" aria-label="More options" aria-haspopup="menu" aria-expanded="false" aria-controls="nav-menu-dropdown">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -51,6 +51,11 @@
         <circle cx="12" cy="19" r="1.5"></circle>
       </svg>
     </button>
+    <div id="nav-menu-dropdown" class="app-menu" hidden>
+      <a href="{% url 'settings' %}">Profile and settings</a>
+      {% if user.is_staff %}<a href="{% url 'admin:index' %}">Administration</a>{% endif %}
+      <form action="{% url 'logout' %}" method="post">{% csrf_token %}<button type="submit" class="btn btn-secondary btn-block">Log out</button></form>
+    </div>
   </div>
 
 </header>

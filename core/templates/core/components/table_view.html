@@ -1,10 +1,10 @@
-{# ==========================================================================
+{% comment %} ==========================================================================
    Database Viewer — main data table
    Expects context: `columns` (list of column names) and
    `rows` -> list of { "id": <row id>, "cells": [ {"column": "customer_id", "value": "CUST-1042"}, ... ] }
-   ========================================================================== #}
+   ========================================================================== {% endcomment %}
 <div id="table-wrapper">
-  {% if rows %}
+  {% if columns %}
   <table id="database-table-main" aria-describedby="pagination-summary">
     <thead id="table-header">
       <tr>
@@ -12,23 +12,23 @@
           <input type="checkbox" id="select-all-rows" aria-label="Select all rows">
         </th>
         {% for column in columns %}
-        <th scope="col" id="column-header-{{ column }}" data-column="{{ column }}" aria-sort="none" tabindex="0">
+        <th scope="col" id="column-header-{{ forloop.counter }}" data-column="{{ column }}" aria-sort="none" tabindex="0">
           <div class="th-inner">
             <span class="th-label">{{ column }}</span>
             <span class="th-controls">
-              <button type="button" class="icon-btn" id="sort-{{ column }}" aria-label="Sort by {{ column }}" style="width:20px;height:20px;">
+              <button type="button" class="icon-btn" data-action="sort" aria-label="Sort by {{ column }}" style="width:20px;height:20px;">
                 <svg class="th-sort-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="m7 15 5 5 5-5"></path>
                   <path d="m7 9 5-5 5 5"></path>
                 </svg>
               </button>
-              <button type="button" class="icon-btn" id="filter-{{ column }}" aria-label="Filter {{ column }}" aria-haspopup="true" style="width:20px;height:20px;">
+              <button type="button" class="icon-btn" data-action="filter" aria-label="Filter {{ column }}" aria-haspopup="true" style="width:20px;height:20px;">
                 <svg class="th-filter-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M22 3H2l8 9.46V19l4 2v-8.54L22 3z"></path>
                 </svg>
               </button>
             </span>
-            <span class="th-resize-handle" id="resize-{{ column }}" role="separator" aria-orientation="vertical" aria-label="Resize {{ column }} column"></span>
+            <span class="th-resize-handle" data-action="resize" role="separator" aria-orientation="vertical" aria-label="Resize {{ column }} column"></span>
           </div>
         </th>
         {% endfor %}
@@ -50,6 +50,7 @@
         </td>
         {% endfor %}
       </tr>
+      {% empty %}<tr><td colspan="{{ columns|length|add:1 }}">No matching records</td></tr>
       {% endfor %}
     </tbody>
   </table>

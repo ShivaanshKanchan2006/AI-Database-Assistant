@@ -9,19 +9,19 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="{% static 'css/base.css' %}">
-  <link rel="stylesheet" href="{% static 'css/layout.css' %}">
-  <link rel="stylesheet" href="{% static 'css/components.css' %}">
-  <link rel="stylesheet" href="{% static 'css/chat.css' %}">
-  <link rel="stylesheet" href="{% static 'css/database.css' %}">
-  <link rel="stylesheet" href="{% static 'css/utilities.css' %}">
+  <link rel="stylesheet" href="{% static 'core/css/base.css' %}">
+  <link rel="stylesheet" href="{% static 'core/css/layout.css' %}">
+  <link rel="stylesheet" href="{% static 'core/css/components.css' %}">
+  <link rel="stylesheet" href="{% static 'core/css/chat.css' %}">
+  <link rel="stylesheet" href="{% static 'core/css/database.css' %}">
+  <link rel="stylesheet" href="{% static 'core/css/utilities.css' %}">
   {% block extra_css %}{% endblock %}
 </head>
 <body>
 
   <div id="main-layout">
 
-    {% include "components/navbar.html" %}
+    {% include "core/components/navbar.html" %}
 
     <div id="app-body">
 
@@ -37,9 +37,8 @@
 
   </div>
 
-  {% block extra_js %}
-  <!-- Page-specific JavaScript is loaded here by child templates. -->
-  {% endblock %}
+  <script src="{% static 'core/js/api.js' %}" defer></script>
+  {% block extra_js %}{% endblock %}
 
 </body>
 </html>

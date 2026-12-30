@@ -1,4 +1,4 @@
-{# ==========================================================================
+{% comment %} ==========================================================================
    Database Results card
    Appended to an assistant message whenever the AI answered using a
    database query. Collapsed by default via the native <details> element.
@@ -9,7 +9,7 @@
      .rows -> list of { "id": <row id>, "cells": [ {"column": "customer_id", "value": "CUST-1042"}, ... ] }
    Building `rows` this way (column/value pairs, already in column order) keeps
    this template to vanilla Django tags with no custom template filters needed.
-   ========================================================================== #}
+   ========================================================================== {% endcomment %}
 <details id="database-result-card-{{ result.id }}" class="database-result-card" data-result-id="{{ result.id }}">
 
   <summary id="database-collapse-button-{{ result.id }}" class="database-result-toggle" aria-controls="database-result-body-{{ result.id }}">
@@ -47,6 +47,10 @@
       </span>
     </div>
 
+    <details class="query-sql"><summary>Executed SQL</summary><pre>{{ result.generated_sql }}</pre></details>
+    {% if result.historical %}
+      <p class="text-meta">Results are not stored. Regenerate to retrieve current authorized data.</p>
+    {% else %}
     <div id="database-table-wrapper-{{ result.id }}" class="database-table-wrapper-inner" tabindex="0" role="region" aria-label="{{ result.table_name }} query results">
       <table id="database-table-{{ result.id }}" class="database-table-inner">
         <thead>
@@ -57,10 +61,10 @@
           </tr>
         </thead>
         <tbody>
-          {% for row in result.rows|slice:":10" %}
+          {% for row in result.rows %}
           <tr data-row-id="{{ row.id }}">
             {% for cell in row.cells %}
-            <td data-column="{{ cell.column }}">{{ cell.value }}</td>
+            <td data-column="{{ cell.column }}">{% if cell.value == None %}<span class="cell-null">NULL</span>{% else %}{{ cell.value }}{% endif %}</td>
             {% endfor %}
           </tr>
           {% empty %}
@@ -74,10 +78,11 @@
 
     <div class="database-result-footer">
       <span>Showing {{ result.rows|length|default:0 }} of {{ result.row_count }} rows</span>
-      {% if result.row_count > 10 %}
-      <span>Scroll to view more</span>
+      {% if result.truncated %}
+      <span>Result limit reached; narrow the query for more.</span>
       {% endif %}
     </div>
+    {% endif %}
 
   </div>
 

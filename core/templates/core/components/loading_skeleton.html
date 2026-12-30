@@ -1,11 +1,11 @@
-{# ==========================================================================
+{% comment %} ==========================================================================
    Reusable skeleton loader
    Include with a `skeleton_type` variable:
      "sidebar" | "chat" | "database-table"
 
    Example:
-     {% include "components/loading_skeleton.html" with skeleton_type="sidebar" %}
-   ========================================================================== #}
+     {% include "core/components/loading_skeleton.html" with skeleton_type="sidebar" %}
+   ========================================================================== {% endcomment %}
 
 {% if skeleton_type == "sidebar" %}
 <div id="sidebar-skeleton" aria-busy="true" aria-label="Loading sidebar" style="padding: var(--space-3);">

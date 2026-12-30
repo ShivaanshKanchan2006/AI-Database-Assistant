@@ -1,4 +1,4 @@
-{# ==========================================================================
+{% comment %} ==========================================================================
    Reusable error state card
    Include wherever a request can fail, passing an `error` object:
      { "type": "permission_denied" | "database_offline" | "no_internet" |
@@ -6,8 +6,8 @@
        "title": "...", "description": "...", "retry_id": "retry-<context>" }
 
    Example:
-     {% include "components/error_state.html" with error=table_load_error %}
-   ========================================================================== #}
+     {% include "core/components/error_state.html" with error=table_load_error %}
+   ========================================================================== {% endcomment %}
 <div class="error-card{% if error.type == 'database_offline' or error.type == 'timeout' or error.type == 'no_internet' %} is-offline{% endif %}" id="error-{{ error.type }}" role="alert">
 
   <div class="error-card-icon" aria-hidden="true">

@@ -2,6 +2,7 @@ from django.db import models
 from django.conf import settings
 from django.contrib.auth.models import AbstractUser
 from typing import Set
+from django.core.exceptions import ValidationError
 
 class Role(models.Model):
     # Represents a company role. 
@@ -11,6 +12,14 @@ class Role(models.Model):
 
     # JSONField for easy role access update without running db migration.
     permissions = models.JSONField(default = dict)
+
+    def clean(self):
+        super().clean()
+        if not isinstance(self.permissions, dict):
+            raise ValidationError({"permissions": "Permissions must be an object."})
+        tables = self.permissions.get("allowed_tables", [])
+        if not isinstance(tables, list) or any(not isinstance(t, str) or not t or len(t) > 63 or "\x00" in t for t in tables):
+            raise ValidationError({"permissions": "allowed_tables must be a list of PostgreSQL table names."})
 
     def __str__(self) -> str:
         return self.name
@@ -25,8 +34,11 @@ class EmployeeUser(AbstractUser):
         # Empty set if no permissions.
         allowed_tables = set()
         for role in self.roles.all():
+            if not isinstance(role.permissions, dict):
+                continue
             perms = role.permissions.get("allowed_tables", [])
-            allowed_tables.update(perms)
+            if isinstance(perms, list):
+                allowed_tables.update(t for t in perms if isinstance(t, str) and t and len(t) <= 63 and "\x00" not in t)
         return allowed_tables
     
 class AuditLog(models.Model):
@@ -72,3 +84,33 @@ class AuditLog(models.Model):
     def __str__(self):
         username = self.user.username if self.user else "Unknown"
         return f"[{self.timestamp.strftime('%Y-%m-%d %H:%M:%S')}] {username} - {self.execution_status}"
+
+class Conversation(models.Model):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="conversations")
+    title = models.CharField(max_length=120, default="New conversation")
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    processing_until = models.DateTimeField(null=True, blank=True)
+    processing_token = models.CharField(max_length=36, blank=True)
+
+    class Meta:
+        ordering = ["-updated_at", "-id"]
+        indexes = [models.Index(fields=["user", "-updated_at"])]
+
+
+class Message(models.Model):
+    USER = "user"
+    ASSISTANT = "assistant"
+    conversation = models.ForeignKey(Conversation, on_delete=models.CASCADE, related_name="messages")
+    role = models.CharField(max_length=10, choices=[(USER, "User"), (ASSISTANT, "Assistant")])
+    content = models.TextField()
+    timestamp = models.DateTimeField(auto_now_add=True)
+    feedback = models.CharField(max_length=4, choices=[("up", "Good"), ("down", "Poor")], blank=True)
+    status = models.CharField(max_length=10, default="success")
+    reply_to = models.ForeignKey("self", null=True, blank=True, on_delete=models.SET_NULL, related_name="responses")
+    audit = models.ForeignKey(AuditLog, null=True, blank=True, on_delete=models.SET_NULL)
+    # Metadata only: raw business rows are never persisted in the application database.
+    result_metadata = models.JSONField(default=dict, blank=True)
+
+    class Meta:
+        ordering = ["id"]

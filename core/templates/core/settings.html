@@ -1,0 +1,25 @@
+{% extends "core/base.html" %}
+{% load static %}
+{% block page_title %}Settings · AI Database Assistant{% endblock %}
+{% block sidebar %}
+<div class="sidebar-header"><h2 class="section-title">Settings</h2></div>
+<nav class="sidebar-scroll"><a class="table-list-item" href="#profile">Profile</a><a class="table-list-item" href="#connections">Connections</a><a class="table-list-item" href="#permissions">Permissions</a></nav>
+{% endblock %}
+{% block content %}
+<div class="settings-page">
+  <h1 class="page-title">Settings</h1>
+  <section id="profile" class="app-panel">
+    <h2>Profile</h2><dl><dt>Username</dt><dd>{{ user.username }}</dd><dt>Employee ID</dt><dd>{{ user.employee_id|default:"Not assigned" }}</dd><dt>Email</dt><dd>{{ user.email|default:"Not set" }}</dd></dl>
+  </section>
+  <section id="connections" class="app-panel">
+    <h2>Connections</h2><dl><dt>PostgreSQL</dt><dd id="settings-db-status">Checking…</dd><dt>Ollama</dt><dd id="settings-ai-status">Checking…</dd><dt>Model</dt><dd>{{ model }}</dd></dl>
+    <button type="button" class="btn btn-secondary" id="settings-refresh">Refresh status</button><p class="text-meta">Server connection settings are managed by the administrator.</p>
+  </section>
+  <section id="permissions" class="app-panel">
+    <h2>Permissions</h2><p>Roles: {% for role in roles %}{{ role.name }}{% if not forloop.last %}, {% endif %}{% empty %}None assigned{% endfor %}</p>
+    <p>Allowed tables:</p><ul>{% for table in tables %}<li>{{ table }}</li>{% empty %}<li>No table access</li>{% endfor %}</ul>
+    {% if user.is_staff %}<a class="btn btn-secondary" href="{% url 'admin:index' %}">Manage users and roles</a>{% endif %}
+  </section>
+</div>
+{% endblock %}
+{% block extra_js %}<script src="{% static 'core/js/settings.js' %}" defer></script>{% endblock %}

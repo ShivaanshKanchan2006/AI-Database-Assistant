@@ -1,10 +1,10 @@
-{% extends "base.html" %}
+{% extends "core/base.html" %}
 {% load static %}
 
 {% block page_title %}Database Viewer · AI Database Assistant{% endblock %}
 
 {% block sidebar %}
-  {% include "components/sidebar_database.html" %}
+  {% include "core/components/sidebar_database.html" %}
 {% endblock %}
 
 {% block content %}
@@ -17,15 +17,15 @@
         <rect x="3" y="3" width="18" height="18" rx="2"></rect>
         <path d="M3 9h18M3 15h18M9 3v18"></path>
       </svg>
-      <h1 class="page-title" id="database-selected-table-name">{{ selected_table|default:"customers" }}</h1>
-      <span class="badge badge-success" id="database-connection-status">
+      <h1 class="page-title" id="database-selected-table-name">{{ selected_table|default:"Select a table" }}</h1>
+      <span class="badge badge-accent" id="database-connection-status">
         <span class="badge-dot"></span>
-        Connected
+        Checking…
       </span>
     </div>
 
     <div class="flex items-center gap-2">
-      <span class="text-meta" id="database-row-total">{{ total_rows|default:"8,420" }} total rows</span>
+      <span class="text-meta" id="database-row-total">{{ total_rows|default:"0" }} total rows</span>
     </div>
   </header>
 
@@ -35,7 +35,7 @@
         <circle cx="11" cy="11" r="7"></circle>
         <path d="m21 21-4.35-4.35"></path>
       </svg>
-      <input type="search" id="database-search-input" placeholder="Search {{ selected_table|default:'customers' }}" aria-label="Search table data">
+      <input type="search" id="database-search-input" placeholder="Search {{ selected_table|default:'table data' }}" aria-label="Search table data">
     </div>
 
     <button type="button" id="database-filter-button" class="btn btn-secondary">
@@ -74,11 +74,16 @@
     </button>
   </div>
 
-  {% include "components/table_view.html" %}
+  <template id="database-loading-template">{% include "core/components/loading_skeleton.html" with skeleton_type="database-table" %}</template>
+  <template id="database-error-template">{% include "core/components/error_state.html" with error=database_error %}</template>
+  <div id="database-status" class="app-status" role="status" hidden></div>
+  <div id="database-filter-panel" class="app-panel" hidden></div>
+  <div id="database-column-panel" class="app-panel" hidden></div>
+  {% include "core/components/table_view.html" %}
 
   <footer id="pagination">
     <span class="pagination-summary" id="pagination-summary">
-      Showing <strong>{{ page_start|default:"1" }}–{{ page_end|default:"50" }}</strong> of <strong>{{ total_rows|default:"8,420" }}</strong> rows
+      Showing <strong>{{ page_start|default:"0" }}–{{ page_end|default:"0" }}</strong> of <strong>{{ total_rows|default:"0" }}</strong> rows
     </span>
 
     <div class="pagination-controls">
@@ -98,7 +103,7 @@
             <path d="m15 18-6-6 6-6"></path>
           </svg>
         </button>
-        <span id="page-number">{{ current_page|default:"1" }} / {{ total_pages|default:"169" }}</span>
+        <span id="page-number">{{ current_page|default:"1" }} / {{ total_pages|default:"1" }}</span>
         <button type="button" id="next-page" class="icon-btn" aria-label="Next page">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="m9 18 6-6-6-6"></path>
@@ -112,6 +117,5 @@
 {% endblock %}
 
 {% block extra_js %}
-<!-- static/js/database_viewer.js will connect: search-as-you-type, sort/filter headers,
-     pagination, row selection, column visibility, resize handles, CSV/Excel export. -->
+<script src="{% static 'core/js/database_viewer.js' %}" defer></script>
 {% endblock %}

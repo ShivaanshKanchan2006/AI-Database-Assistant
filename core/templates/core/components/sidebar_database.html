@@ -1,11 +1,11 @@
-{# ==========================================================================
+{% comment %} ==========================================================================
    Database viewer sidebar — "Allowed Tables"
    Expects context: `allowed_tables` (list of table objects with
    .name, .row_count) and `selected_table` (the currently active table name).
 
    Example expected shape per table:
      { "name": "customers", "row_count": 8420 }
-   ========================================================================== #}
+   ========================================================================== {% endcomment %}
 <div id="database-sidebar" class="flex-col" style="height: 100%; min-height: 0;">
 
   <div class="sidebar-header">
@@ -13,8 +13,12 @@
   </div>
 
   <nav class="sidebar-scroll" aria-label="Allowed tables">
+    <template id="table-item-template">
+      <li><button type="button" class="table-list-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg><span class="table-list-item-name"></span><span class="table-list-item-count"></span></button></li>
+    </template>
+    <ul id="table-list" hidden></ul>
     {% if allowed_tables %}
-    <ul id="table-list">
+    <ul id="server-table-list">
       {% for table in allowed_tables %}
       <li>
         <button
