@@ -1,0 +1,331 @@
+/* ==========================================================================
+   database.css
+   Styles specific to the Database Viewer view: table list sidebar,
+   toolbar, the main data grid, and pagination.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   "Allowed Tables" sidebar
+   -------------------------------------------------------------------------- */
+#table-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.table-list-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-size: var(--fs-small);
+  color: var(--color-text-secondary);
+  transition: background var(--transition-fast), color var(--transition-fast);
+  border: 1px solid transparent;
+}
+
+.table-list-item:hover {
+  background: var(--color-hover);
+  color: var(--color-text);
+}
+
+.table-list-item.is-selected {
+  background: var(--color-accent-soft);
+  border-color: var(--color-accent-soft-border);
+  color: var(--color-text);
+}
+
+.table-list-item svg {
+  width: 15px;
+  height: 15px;
+  color: var(--color-text-muted);
+  flex-shrink: 0;
+}
+
+.table-list-item.is-selected svg {
+  color: var(--color-accent);
+}
+
+.table-list-item-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+}
+
+.table-list-item-count {
+  font-size: var(--fs-micro);
+  color: var(--color-text-muted);
+  font-family: var(--font-mono);
+}
+
+.table-list-group-label {
+  padding: var(--space-2) var(--space-3) var(--space-1);
+  font-size: var(--fs-micro);
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+/* --------------------------------------------------------------------------
+   Database viewer main area
+   -------------------------------------------------------------------------- */
+#database-view {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.database-view-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-6);
+  border-bottom: 1px solid var(--color-border);
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}
+
+.database-view-heading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.database-view-heading svg {
+  width: 20px;
+  height: 20px;
+  color: var(--color-accent);
+  flex-shrink: 0;
+}
+
+#database-selected-table-name {
+  font-family: var(--font-mono);
+}
+
+/* Toolbar row: search + filter + refresh + export + column selector */
+#table-toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-6);
+  border-bottom: 1px solid var(--color-border);
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}
+
+#database-search-input {
+  width: 260px;
+}
+
+.toolbar-spacer {
+  flex: 1;
+}
+
+.toolbar-divider {
+  width: 1px;
+  height: 22px;
+  background: var(--color-border);
+  margin: 0 var(--space-1);
+}
+
+#column-selector {
+  position: relative;
+}
+
+/* --------------------------------------------------------------------------
+   Data table
+   -------------------------------------------------------------------------- */
+#table-wrapper {
+  flex: 1;
+  overflow: auto;
+  min-height: 0;
+}
+
+#table-wrapper.is-loading {
+  overflow: hidden;
+}
+
+table#database-table-main {
+  font-size: var(--fs-small);
+}
+
+#table-header th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--color-sidebar);
+  border-bottom: 1px solid var(--color-border);
+  text-align: left;
+  padding: 0;
+  white-space: nowrap;
+}
+
+.th-inner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  position: relative;
+}
+
+.th-label {
+  font-weight: 600;
+  color: var(--color-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.th-controls {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: auto;
+}
+
+.th-sort-icon,
+.th-filter-icon {
+  width: 13px;
+  height: 13px;
+  color: var(--color-text-muted);
+  transition: color var(--transition-fast);
+}
+
+.th-inner:hover .th-sort-icon,
+.th-inner:hover .th-filter-icon {
+  color: var(--color-text-secondary);
+}
+
+th[aria-sort="ascending"] .th-sort-icon,
+th[aria-sort="descending"] .th-sort-icon {
+  color: var(--color-accent);
+}
+
+.th-resize-handle {
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  cursor: col-resize;
+}
+
+.th-resize-handle:hover {
+  background: var(--color-accent);
+}
+
+#table-body td {
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--color-border-subtle);
+  color: var(--color-text);
+  white-space: nowrap;
+  font-family: var(--font-mono);
+}
+
+#table-body tr {
+  transition: background var(--transition-fast);
+}
+
+#table-body tr:nth-child(even) {
+  background: rgba(255, 255, 255, 0.015);
+}
+
+#table-body tr:hover {
+  background: var(--color-hover);
+}
+
+#table-body tr.is-selected {
+  background: var(--color-accent-soft);
+}
+
+.cell-checkbox {
+  width: 40px;
+}
+
+.cell-null {
+  color: var(--color-text-muted);
+  font-style: italic;
+}
+
+.cell-numeric {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.cell-badge-active {
+  color: var(--color-success);
+}
+
+.cell-badge-inactive {
+  color: var(--color-text-muted);
+}
+
+/* --------------------------------------------------------------------------
+   Pagination toolbar
+   -------------------------------------------------------------------------- */
+#pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-6);
+  border-top: 1px solid var(--color-border);
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}
+
+.pagination-summary {
+  font-size: var(--fs-small);
+  color: var(--color-text-secondary);
+}
+
+.pagination-summary strong {
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.pagination-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.pagination-nav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+#page-number {
+  min-width: 32px;
+  text-align: center;
+  font-size: var(--fs-small);
+  font-weight: 600;
+  color: var(--color-text);
+  font-family: var(--font-mono);
+}
+
+.rows-per-page-group {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--fs-small);
+  color: var(--color-text-secondary);
+}
+
+#rows-per-page {
+  height: 30px;
+  padding: 0 var(--space-2);
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  color: var(--color-text);
+  font-size: var(--fs-small);
+}

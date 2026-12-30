@@ -1,48 +1,30 @@
 import requests
-from typing import Set
+from django.conf import settings
 from .prompt_builder import PromptBuilder
-from core.connectors.base import DatabaseConnector
+
 
 class AIOrchestrator:
-    # Manages communication between backend data pipeline and the local LLM.
-
-    OLLAMA_URL = "http://localhost:11434/api/generate"
-
-    MODEL_NAME = "qwen2.5-coder:7b"
-
     @classmethod
-    def generate_sql(cls, user_query: str, connector: DatabaseConnector, allowed_tables: Set[str]) -> str:
-        # Build the strict System Prompt based of database type and allowed tables. 
+    def generate_sql(cls, user_query, connector, allowed_tables, context=None):
         system_prompt = PromptBuilder.build_system_prompt(connector, allowed_tables)
-
-        # Build the User Prompt based on the user query.
-        user_prompt = PromptBuilder.build_user_prompt(user_query)
-
         payload = {
-            "model": cls.MODEL_NAME,
+            "model": settings.OLLAMA_MODEL,
             "system": system_prompt,
-            "prompt": user_prompt,
+            "prompt": PromptBuilder.build_user_prompt(user_query, context),
             "stream": False,
-            "options": {
-                "temprature": 0.0
-            }
+            "options": {"temperature": 0.0},
         }
-
         try:
-            # Send request payload to AI service
-            response = requests.post(cls.OLLAMA_URL, json = payload, timeout = 60)
+            response = requests.post(f"{settings.OLLAMA_URL}/api/generate", json=payload, timeout=(5, settings.OLLAMA_TIMEOUT))
             response.raise_for_status()
-
-            # Extract and return the generated query.
-            result = response.json()
-            raw_sql = result.get("response", "")
-
-            print(raw_sql)
-            return raw_sql
-
-        except requests.exceptions.ConnectionError:
-            raise Exception("Failed to connect to local AI.")
-        except requests.exceptions.Timeout:
-            raise Exception("AI Generation timed out. The model took too long to respond.")
-        except Exception as e:
-            raise Exception(f"AI Generation Error: {str(e)}")
+            data = response.json()
+            if not isinstance(data, dict):
+                raise RuntimeError("AI returned an invalid response.")
+            raw = data.get("response", "")
+            if not isinstance(raw, str) or not raw.strip():
+                raise RuntimeError("AI returned an empty query.")
+            return raw
+        except requests.exceptions.Timeout as exc:
+            raise TimeoutError("AI generation timed out.") from exc
+        except (requests.RequestException, ValueError) as exc:
+            raise RuntimeError("Local AI is unavailable or returned an invalid response.") from exc

@@ -1,0 +1,78 @@
+{% comment %} ==========================================================================
+   Chat sidebar — "Recent Chats"
+   Expects context: `chats` (queryset/list of chat objects with
+   .id, .title, .updated_at) and optionally `active_chat_id`.
+
+   Example expected shape per chat:
+     { "id": 482, "title": "Top customers by lifetime revenue", "updated_at": "Today" }
+   ========================================================================== {% endcomment %}
+<div id="chat-sidebar" class="flex-col" style="height: 100%; min-height: 0;">
+
+  <div class="sidebar-header">
+    <h2 class="section-title">Recent Chats</h2>
+
+    <div class="input-shell" id="chat-search" role="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="11" cy="11" r="7"></circle>
+        <path d="m21 21-4.35-4.35"></path>
+      </svg>
+      <input type="search" id="chat-search-input" placeholder="Search chats" aria-label="Search chats">
+    </div>
+
+    <button type="button" id="new-chat-button" class="btn btn-primary btn-block mt-3">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 5v14M5 12h14"></path>
+      </svg>
+      New Chat
+    </button>
+  </div>
+
+  <nav class="sidebar-scroll" aria-label="Chat history">
+    <template id="chat-item-template">
+      <li class="chat-list-row"><button type="button" class="chat-item"><span class="chat-item-title"></span><span class="chat-item-date"></span></button><button type="button" class="icon-btn chat-item-delete" aria-label="Delete conversation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4h8v2M5 6l1 14h12l1-14M10 11v5m4-5v5"/></svg></button></li>
+    </template>
+    <ul id="chat-list">
+      {% for chat in chats %}
+      <li class="chat-list-row">
+        <button
+          type="button"
+          class="chat-item{% if chat.id == active_chat_id %} is-selected{% endif %}"
+          id="chat-item-{{ chat.id }}"
+          data-chat-id="{{ chat.id }}"
+          aria-current="{% if chat.id == active_chat_id %}true{% else %}false{% endif %}">
+          <span class="chat-item-title">{{ chat.title }}</span>
+          <span class="chat-item-date">{{ chat.updated_at }}</span>
+        </button>
+          <button type="button" class="icon-btn chat-item-delete" id="chat-item-delete-{{ chat.id }}" aria-label="Delete conversation: {{ chat.title }}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0-1 14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2L4 6"></path>
+            </svg>
+          </button>
+      </li>
+      {% empty %}
+      <li>
+        <div class="empty-state" id="no-chats-empty-state" style="padding: var(--space-8) var(--space-3);">
+          <div class="empty-state-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+            </svg>
+          </div>
+          <p class="empty-state-title">No chats yet</p>
+          <p class="empty-state-description">Start a new conversation to ask questions about your database.</p>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+  </nav>
+
+  <div class="sidebar-footer">
+    <button type="button" id="settings-button" class="btn btn-ghost btn-block" style="justify-content: flex-start;">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="3"></circle>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+      </svg>
+      Settings
+    </button>
+  </div>
+
+</div>

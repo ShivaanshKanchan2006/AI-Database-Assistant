@@ -1,0 +1,50 @@
+{% comment %} ==========================================================================
+   Reusable skeleton loader
+   Include with a `skeleton_type` variable:
+     "sidebar" | "chat" | "database-table"
+
+   Example:
+     {% include "core/components/loading_skeleton.html" with skeleton_type="sidebar" %}
+   ========================================================================== {% endcomment %}
+
+{% if skeleton_type == "sidebar" %}
+<div id="sidebar-skeleton" aria-busy="true" aria-label="Loading sidebar" style="padding: var(--space-3);">
+  {% for i in "12345" %}
+  <div class="skeleton-row">
+    <div class="skeleton-lines">
+      <div class="skeleton skeleton-text w-80"></div>
+      <div class="skeleton skeleton-text w-40" style="margin-bottom:0;"></div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+{% elif skeleton_type == "chat" %}
+<div id="chat-skeleton" aria-busy="true" aria-label="Loading conversation" class="flex-col gap-4" style="padding: var(--space-6);">
+  <div class="skeleton-row">
+    <div class="skeleton skeleton-avatar"></div>
+    <div class="skeleton-lines">
+      <div class="skeleton skeleton-text w-60"></div>
+      <div class="skeleton skeleton-text w-40" style="margin-bottom:0;"></div>
+    </div>
+  </div>
+  <div class="skeleton-row">
+    <div class="skeleton skeleton-avatar"></div>
+    <div class="skeleton-lines">
+      <div class="skeleton skeleton-text w-100"></div>
+      <div class="skeleton skeleton-text w-80"></div>
+      <div class="skeleton skeleton-block"></div>
+    </div>
+  </div>
+</div>
+
+{% elif skeleton_type == "database-table" %}
+<div id="database-table-skeleton" aria-busy="true" aria-label="Loading table data" style="padding: var(--space-4) var(--space-6);">
+  <div class="skeleton skeleton-text w-40" style="height:16px; margin-bottom: var(--space-4);"></div>
+  {% for i in "12345678" %}
+  <div class="flex gap-3 mb-2">
+    <div class="skeleton skeleton-text w-100" style="height: 32px;"></div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
