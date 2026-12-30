@@ -98,3 +98,40 @@ test('settings health and menu controls',async()=>{
     try{await wait(30);assert.equal($('settings-db-status').textContent,'Connected');$('nav-profile').click();assert.equal($('nav-menu-dropdown').hidden,false);w.document.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Escape'}));assert.equal($('nav-menu-dropdown').hidden,true);assert.deepEqual(issues,[]);}
     finally{dom.window.close();}
 });
+test('retry after table failure disables stale export and filter controls',async()=>{
+    let fail=false;
+    const {w,$,issues,dom}=setup('database_viewer',url=>{
+        if(url==='/api/database/tables/')return {tables:[{name:'customers'}]};
+        if(url.includes('/rows/')){
+            if(fail)throw Error('Connection lost');
+            return {...fixtures,total_rows:1,total_pages:1,page:1};
+        }
+        throw Error(url);
+    });
+    try{
+        await wait(40);
+        assert.equal($('database-export-button').disabled,false);
+        fail=true;$('database-refresh-button').click();await wait(30);
+        assert.equal($('database-export-button').disabled,true);
+        assert.equal($('database-filter-button').disabled,true);
+        assert.equal($('column-selector').disabled,true);
+        assert.equal($('database-refresh-button').disabled,false);
+        fail=false;$('database-refresh-button').click();await wait(30);
+        assert.equal($('database-export-button').disabled,false);
+        assert.deepEqual(issues,[]);
+    }finally{dom.window.close();}
+});
+test('compact sidebar opens, closes on Escape and synchronizes accessibility state',async()=>{
+    const {w,$,issues,dom}=setup('settings',()=>({database:'connected',ai:'ready'}));
+    try{
+        await wait(30);
+        $('sidebar-toggle').click();
+        assert.equal($('sidebar-toggle').getAttribute('aria-expanded'),'true');
+        assert.equal($('sidebar-backdrop').hidden,false);
+        assert.ok($('app-body').classList.contains('sidebar-open'));
+        w.document.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Escape'}));
+        assert.equal($('sidebar-backdrop').hidden,true);
+        assert.equal($('sidebar-toggle').getAttribute('aria-expanded'),'false');
+        assert.deepEqual(issues,[]);
+    }finally{dom.window.close();}
+});

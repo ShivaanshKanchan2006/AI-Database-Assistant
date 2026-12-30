@@ -5,16 +5,18 @@ document.addEventListener('DOMContentLoaded', () => {
     const filterPanel=$('database-filter-panel'), columnPanel=$('database-column-panel');
     let selected=null, columns=[], dataRows=[], page=1, pages=1, total=0, size=50,
         sort='', direction='asc', filters={}, hidden=new Set(), selectedRows=new Set(),
-        widths=new Map(), controller, revision=0, searchTimer, loading=false;
+        widths=new Map(), controller, revision=0, searchTimer, loading=false, loaded=false;
     const url=()=>'/api/database/tables/'+encodeURIComponent(selected)+'/';
     const params=()=>new URLSearchParams({page:String(page),page_size:String(size),search:search.value,
         sort,direction,filters:JSON.stringify(filters)});
     function enable(value) {
         toolbar.querySelectorAll('button,input').forEach(b=>b.disabled=!value);
+        $('database-filter-button').disabled=!value||loading||!loaded;
+        $('column-selector').disabled=!value||loading||!loaded;
         $('rows-per-page').disabled=!value;
         $('previous-page').disabled=!value||loading||page<=1;
         $('next-page').disabled=!value||loading||page>=pages;
-        $('database-export-button').disabled=!value||loading;
+        $('database-export-button').disabled=!value||loading||!loaded;
     }
     function indicators(connected, text) {
         const badge=$('database-connection-status');
@@ -43,7 +45,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function applyColumns() {
         $('table-wrapper').querySelectorAll('[data-column]').forEach(el=>{
             el.hidden=hidden.has(el.dataset.column);
-            if(el.tagName==='TH' && widths.has(el.dataset.column)) el.style.width=widths.get(el.dataset.column)+'px';
+            if(el.tagName==='TH' && widths.has(el.dataset.column)) el.style.width=el.style.minWidth=widths.get(el.dataset.column)+'px';
         });
         $('table-wrapper').querySelectorAll('th[data-column]').forEach(th=>th.setAttribute('aria-sort', th.dataset.column===sort?(direction==='asc'?'ascending':'descending'):'none'));
     }
@@ -55,15 +57,17 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     async function load() {
         if(!selected)return;
-        controller?.abort(); controller=new AbortController(); const current=++revision;
-        loading=true; selectedRows.clear(); enable(true);
+        clearTimeout(searchTimer); controller?.abort(); controller=new AbortController(); const current=++revision;
+        loading=true; loaded=false; selectedRows.clear(); enable(true);
+        $('table-wrapper').querySelectorAll('input[type=checkbox]').forEach(box=>box.disabled=true);
+        filterPanel.hidden=true; columnPanel.hidden=true; $('column-selector').setAttribute('aria-expanded','false');
         $('table-wrapper').classList.add('is-loading'); status('database-status','Loading table…');
         try {
             const data=await request(url()+'rows/?'+params(),{signal:controller.signal});
             if(current!==revision)return;
             pages=data.total_pages; total=data.total_rows;
             if(page>pages){ page=pages; return load(); }
-            columns=data.table.columns; dataRows=data.rows;
+            columns=data.table.columns; dataRows=data.rows; loaded=true;
             // The fragment is rendered by our same-origin Django template with autoescaping enabled.
             $('table-wrapper').outerHTML=data.html;
             applyColumns(); updateSelection(); indicators(true,'Connected');
@@ -72,14 +76,14 @@ document.addEventListener('DOMContentLoaded', () => {
             status('database-status',''); updateSummary();
         }catch(err){
             if(err.name==='AbortError'||current!==revision)return;
-            indicators(false,'Unavailable'); showLoadError(err.message,load); total=0;pages=1;page=1;
+            loaded=false; dataRows=[]; columns=[]; indicators(false,'Unavailable'); showLoadError(err.message,load); total=0;pages=1;page=1;
             status('database-status','');updateSummary();
         }finally{
             if(current===revision){loading=false;$('table-wrapper').classList.remove('is-loading');enable(true);}
         }
     }
     function select(name){
-        selected=name; page=1;pages=1;total=0;sort='';direction='asc';filters={};hidden.clear();widths.clear();columns=[];dataRows=[];
+        clearTimeout(searchTimer); selected=name; loaded=false; page=1;pages=1;total=0;sort='';direction='asc';filters={};hidden.clear();widths.clear();columns=[];dataRows=[];
         search.value='';filterPanel.hidden=true;columnPanel.hidden=true;
         $('database-selected-table-name').textContent=name;search.placeholder='Search '+name;
         list.querySelectorAll('.table-list-item').forEach(el=>{const active=el.dataset.tableName===name;el.classList.toggle('is-selected',active);el.setAttribute('aria-current',String(active));});
@@ -101,7 +105,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }catch(err){indicators(false,'Unavailable');$('no-permissions-empty-state').hidden=true;status('database-status','');showLoadError(err.message,listTables);}
     }
     list.addEventListener('click',e=>{const button=e.target.closest('[data-table-name]');if(button)select(button.dataset.tableName);});
-    search.addEventListener('input',()=>{clearTimeout(searchTimer);searchTimer=setTimeout(()=>{page=1;load();},250);});
+    search.addEventListener('input',()=>{clearTimeout(searchTimer);controller?.abort();revision++;loaded=false;selectedRows.clear();enable(true);searchTimer=setTimeout(()=>{page=1;load();},250);});
     $('database-refresh-button').addEventListener('click',load);
     $('rows-per-page').addEventListener('change',e=>{size=Number(e.target.value);page=1;load();});
     $('previous-page').addEventListener('click',()=>{if(page>1){page--;load();}});
@@ -118,7 +122,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function openFilters(focus){
         columnPanel.hidden=true;filterPanel.hidden=false;filterPanel.replaceChildren();
         const form=document.createElement('form');form.className='filter-fields';const fields=new Map();
-        for(const col of columns){const [row,input]=field(col.name,filters[col.name]||'');fields.set(col.name,input);form.append(row);}
+        for(const col of columns){const [row,input]=field(col.name,Object.hasOwn(filters,col.name)?filters[col.name]:'');fields.set(col.name,input);form.append(row);}
         const apply=document.createElement('button');apply.type='submit';apply.className='btn btn-primary';apply.textContent='Apply filters';
         form.append(apply,action('Clear',()=>{filters={};page=1;filterPanel.hidden=true;load();}),action('Close',()=>{filterPanel.hidden=true;}));
         form.addEventListener('submit',e=>{e.preventDefault();filters=Object.fromEntries([...fields].filter(([,i])=>i.value.trim()).map(([k,i])=>[k,i.value.trim()]));page=1;filterPanel.hidden=true;load();});
@@ -140,12 +144,13 @@ document.addEventListener('DOMContentLoaded', () => {
         columnPanel.append(action('Show all',()=>{hidden.clear();applyColumns();columnPanel.hidden=true;$('column-selector').setAttribute('aria-expanded','false');}));
     });
     $('database-view').addEventListener('click',e=>{
-        const button=e.target.closest('[data-action]');if(!button||loading)return;
+        const button=e.target.closest('[data-action]');if(!button||loading||!loaded)return;
         const col=button.closest('th')?.dataset.column;if(!col)return;
         if(button.dataset.action==='sort'){direction=sort===col&&direction==='asc'?'desc':'asc';sort=col;page=1;load();}
         if(button.dataset.action==='filter')openFilters(col);
     });
     $('database-view').addEventListener('change',e=>{
+        if(loading||!loaded)return;
         if(e.target.id==='select-all-rows'){
             $('table-wrapper').querySelectorAll('.row-select-checkbox').forEach((c,i)=>{c.checked=e.target.checked;if(c.checked)selectedRows.add(i);else selectedRows.delete(i);});
         }else if(e.target.classList.contains('row-select-checkbox')){
@@ -155,7 +160,7 @@ document.addEventListener('DOMContentLoaded', () => {
         updateSelection();
     });
     $('database-view').addEventListener('pointerdown',e=>{
-        const handle=e.target.closest('[data-action=resize]');if(!handle)return;
+        const handle=e.target.closest('[data-action=resize]');if(!handle||loading||!loaded)return;
         e.preventDefault();const th=handle.closest('th'),start=e.clientX,initial=th.getBoundingClientRect().width;
         handle.setPointerCapture(e.pointerId);
         const move=event=>{const width=Math.max(60,Math.min(600,initial+event.clientX-start));widths.set(th.dataset.column,width);th.style.width=width+'px';th.style.minWidth=width+'px';};
@@ -171,14 +176,18 @@ document.addEventListener('DOMContentLoaded', () => {
         return '"'+s.replaceAll('"','""')+'"';
     }
     $('database-export-button').addEventListener('click',async()=>{
-        if(!selected||loading)return;
+        if(!selected||loading||!loaded)return;
         if(selectedRows.size){
             const indices=columns.map((c,i)=>hidden.has(c.name)?-1:i).filter(i=>i>=0);
+            if([...selectedRows].some(r=>indices.some(i=>typeof dataRows[r][i]==='string'&&dataRows[r][i].endsWith('… [truncated]')))){
+                status('database-status','Selected values contain truncated previews. Clear selection and export all filtered rows for full values.'); return;
+            }
             const lines=[indices.map(i=>csv(columns[i].name)).join(','),...[...selectedRows].sort((a,b)=>a-b).map(r=>indices.map(i=>csv(dataRows[r][i])).join(','))];
             download(new Blob([lines.join('\r\n')],{type:'text/csv;charset=utf-8'}));return;
         }
         try{
             const response=await fetch(url()+'export/?'+params(),{credentials:'same-origin'});
+            if(response.status===401||response.redirected){location.assign('/login/?next='+encodeURIComponent(location.pathname+location.search));return;}
             if(!response.ok){const data=await response.json();throw new Error(data.error||'Export failed.');}
             if(!response.headers.get('content-type')?.includes('text/csv'))throw new Error('Export unavailable. Sign in again.');
             download(await response.blob());

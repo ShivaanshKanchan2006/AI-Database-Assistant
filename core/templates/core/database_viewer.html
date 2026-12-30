@@ -35,7 +35,7 @@
         <circle cx="11" cy="11" r="7"></circle>
         <path d="m21 21-4.35-4.35"></path>
       </svg>
-      <input type="search" id="database-search-input" placeholder="Search {{ selected_table|default:'table data' }}" aria-label="Search table data">
+      <input type="search" id="database-search-input" placeholder="Search {{ selected_table|default:'table data' }}" maxlength="200" aria-label="Search table data">
     </div>
 
     <button type="button" id="database-filter-button" class="btn btn-secondary">

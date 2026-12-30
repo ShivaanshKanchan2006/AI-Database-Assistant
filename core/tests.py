@@ -280,3 +280,42 @@ class RealPostgresTests(TestCase):
                 self.assertIn("How many customers?",captured[0][1]["prompt"])
         finally:
             server.shutdown();server.server_close();thread.join(timeout=2)
+
+class ApiEdgeCaseTests(TestCase):
+    def setUp(self):
+        user = EmployeeUser.objects.create_user(username="edge")
+        user.roles.add(Role.objects.create(name="Edge", permissions={"allowed_tables": ["customers"]}))
+        self.client.force_login(user)
+
+    @override_settings(DATA_UPLOAD_MAX_MEMORY_SIZE=1024)
+    def test_oversized_payload_has_413(self):
+        response = self.client.post("/api/chats/send/", json.dumps({"message": "x" * 2000}),
+                                    content_type="application/json")
+        self.assertEqual(response.status_code, 413)
+        self.assertEqual(Conversation.objects.count(), 0)
+
+    def test_null_byte_filters_are_rejected_before_connection(self):
+        with patch("core.services.query.connector") as factory:
+            for params in [{"search": "bad\x00value"}, {"filters": json.dumps({"name": "bad\x00value"})}]:
+                self.assertEqual(self.client.get("/api/database/tables/customers/rows/", params).status_code, 400)
+            factory.assert_not_called()
+
+    @override_settings(EXPORT_ROW_LIMIT=1)
+    def test_export_detects_growth_between_count_and_fetch(self):
+        with patch("core.services.query.connector") as factory:
+            db = factory.return_value.__enter__.return_value
+            db.browse.return_value = ({"columns": [{"name": "name"}]}, [["A"], ["B"]], 1)
+            result = self.client.get("/api/database/tables/customers/export/")
+            self.assertEqual(result.status_code, 400)
+            self.assertNotIn("text/csv", result["Content-Type"])
+
+class ProviderEdgeCaseTests(SimpleTestCase):
+    def test_non_object_and_empty_responses(self):
+        from core.ai.orchestrator import AIOrchestrator
+        connector = Mock()
+        connector.get_schema.return_value = {"customers": "CREATE TABLE customers (id integer)"}
+        for data in [[], None, "not a response", {"response": ""}, {"response": 123}]:
+            with self.subTest(data=data), patch("core.ai.orchestrator.requests.post") as post:
+                post.return_value.json.return_value = data
+                with self.assertRaises(RuntimeError):
+                    AIOrchestrator.generate_sql("Show customers", connector, {"customers"})

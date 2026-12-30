@@ -82,3 +82,41 @@
   border: none;
   width: 100%;
 }
+
+/* Preserve the desktop layout; make the existing sidebar accessible on compact screens. */
+#sidebar-toggle, #sidebar-backdrop { display: none; }
+@media (max-width: 900px) {
+  #top-navbar { padding-inline: var(--space-3); gap: 8px; }
+  #sidebar-toggle { display: flex; flex-shrink: 0; }
+  #app-body { grid-template-columns: minmax(0, 1fr); position: relative; }
+  #sidebar { position: absolute; inset: 0 auto 0 0; width: min(var(--sidebar-width), 85vw);
+    z-index: 35; display: none; }
+  #app-body.sidebar-open #sidebar { display: flex; }
+  #sidebar-backdrop:not([hidden]) { display: block; position: absolute; inset: 0; z-index: 34; background: #0008; }
+  .navbar-nav-item { padding: 8px 10px; }
+  .navbar-title { display: none; }
+  .chat-view-header, #conversation-list, .chat-input-region, .database-view-header, #table-toolbar, #pagination { padding-inline: 12px; }
+  .chat-view-header { gap: 8px; flex-wrap: wrap; }
+  .chat-view-header .page-title { overflow-wrap: anywhere; }
+  .message { max-width: 100%; }
+  .message-body { min-width: 0; }
+  .database-result-footer { flex-wrap: wrap; gap: 4px; }
+  .database-result-toggle-label { flex-wrap: wrap; }
+  .settings-page { padding: 12px; }
+  .settings-page dd { overflow-wrap: anywhere; min-width: 0; }
+  #database-search-input-shell { width: 100% !important; }
+  #table-toolbar .toolbar-spacer { display: none; }
+  .app-panel { margin: 8px 12px; }
+  .app-field input[type=search] { min-width: 0; max-width: 100%; }
+  .chat-list-row .chat-item-delete { opacity: 1; }
+}
+@media (max-width: 540px) {
+  .navbar-logo { display: none; }
+  .navbar-nav-item span { display: none; }
+  .navbar-nav-item { padding: 10px; }
+  .navbar-actions { gap: 3px; }
+  .navbar-icon-button { width: 32px; }
+  .message { gap: 6px; }
+  .message .avatar { width: 24px; height: 24px; flex-shrink: 0; }
+  .settings-page dl { grid-template-columns: minmax(90px, 1fr) minmax(0, 2fr); }
+}

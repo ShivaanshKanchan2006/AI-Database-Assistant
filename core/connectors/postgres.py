@@ -128,7 +128,10 @@ class PostgresConnector(DatabaseConnector):
         with self.connection.cursor() as cursor:
             cursor.execute(sql.SQL("SELECT count(*) FROM {}").format(source) + where, params)
             total = cursor.fetchone()[0]
-            limit = settings.EXPORT_ROW_LIMIT if export else page_size
+            if export and total > settings.EXPORT_ROW_LIMIT:
+                return meta, [], total
+            # Read one extra row so the API detects concurrent inserts beyond its export cap.
+            limit = settings.EXPORT_ROW_LIMIT + 1 if export else page_size
             offset = 0 if export else (page - 1) * page_size
             cursor.execute(sql.SQL("SELECT {} FROM {}").format(sql.SQL(", ").join(map(sql.Identifier, names)), source)
                            + where + order + sql.SQL(" LIMIT %s OFFSET %s"), [*params, limit, offset])
