@@ -1,13 +1,14 @@
 /* ==========================================================================
    layout.css
    Application shell: top navigation, sidebar + content grid.
-   Desktop-first, min-width 1280px, scales up on larger screens.
+   Desktop-first, with compact navigation below 901px.
    ========================================================================== */
 
 #main-layout {
   display: grid;
   grid-template-rows: var(--navbar-height) 1fr;
   height: 100vh;
+  height: 100dvh;
   background: var(--color-bg);
 }
 
@@ -192,7 +193,7 @@
 }
 
 /* --------------------------------------------------------------------------
-   Responsive scaling — desktop-first, min 1280px, roomier above 1600px
+   Responsive scaling — desktop-first, roomier above 1600px
    -------------------------------------------------------------------------- */
 @media (min-width: 1600px) {
   :root {

@@ -4,6 +4,7 @@ import logging
 import math
 from functools import wraps
 from django.conf import settings
+from django.core.exceptions import RequestDataTooBig
 from django.contrib.auth.decorators import login_required
 from django.http import JsonResponse, HttpResponse
 from django.db.models import Q
@@ -47,6 +48,8 @@ def api(*methods):
                 return response
             try:
                 response = fn(request, *args, **kwargs)
+            except RequestDataTooBig:
+                response = error("Request is too large.", 413)
             except (ValueError, TypeError, json.JSONDecodeError) as exc:
                 response = error(str(exc) if isinstance(exc, ValueError) and not isinstance(exc, json.JSONDecodeError) else "Invalid request.")
             except SecurityException as exc:
@@ -264,8 +267,8 @@ def browse_params(request):
         raise ValueError("Invalid pagination.")
     search = params.get("search", "")
     filters = json.loads(params.get("filters", "{}"))
-    if len(search) > 200 or not isinstance(filters, dict) or len(filters) > 20 or any(
-        not isinstance(v, str) or len(v) > 200 for v in filters.values()
+    if len(search) > 200 or "\x00" in search or not isinstance(filters, dict) or len(filters) > 20 or any(
+        not isinstance(v, str) or len(v) > 200 or "\x00" in v for v in filters.values()
     ):
         raise ValueError("Invalid filters.")
     return dict(page=page, page_size=size, search=search, filters=filters,
@@ -303,7 +306,7 @@ def csv_cell(value):
 def export_table(request, table):
     with query.connector() as db:
         meta, rows, total = db.browse(table, request.user.get_allowed_tables(), export=True, **browse_params(request))
-    if total > settings.EXPORT_ROW_LIMIT:
+    if total > settings.EXPORT_ROW_LIMIT or len(rows) > settings.EXPORT_ROW_LIMIT:
         return error(f"Export limited to {settings.EXPORT_ROW_LIMIT} rows. Narrow your filters.", 400)
     response = HttpResponse(content_type="text/csv; charset=utf-8")
     response["Content-Disposition"] = 'attachment; filename="table-export.csv"'

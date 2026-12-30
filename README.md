@@ -1,13 +1,13 @@
 # AI Database Assistant
 
-A Django application for employees to question an authorized PostgreSQL database using a local Ollama model, or browse its permitted tables directly. The `new-ui` interface retains the existing chat and database viewer design.
+A Django application for employees to question an authorized PostgreSQL database using a local Ollama model, or browse its permitted tables directly. The interface retains the chat and database viewer design, with a collapsible navigation panel on smaller screens.
 
 ## Setup (Windows PowerShell)
 
 Requirements: Python 3.12+, an existing PostgreSQL business database, Ollama, and Node.js 20+ **only for frontend development tests**.
 
 ```powershell
-git clone -b new-ui https://github.com/ShivaanshKanchan2006/AI-Database-Assistant.git
+git clone https://github.com/ShivaanshKanchan2006/AI-Database-Assistant.git
 cd AI-Database-Assistant
 py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
@@ -42,7 +42,7 @@ Assign the role to an employee user. Even superusers need an assigned applicatio
 - Raw query rows are not stored in SQLite. Historical answers retain query metadata while permissions are still valid; regenerate to fetch fresh data. Prompt text (including user-approved text attachments) and generated SQL are recorded.
 - Browse authorized tables with search, column filters, sorting, pagination, column visibility and resizing, selection, and CSV export.
 - Profile, role and connection status; server configuration remains administrator-controlled.
-- Export all filtered records (up to 10,000 rows) or the currently selected visible rows. Query previews return at most 500 rows. Large text cell previews are truncated.
+- Export all filtered records (up to 10,000 rows) or the currently selected visible rows (preview values; if a value is truncated, clear the selection and use the full filtered export). Query previews return at most 500 rows. Large text cell previews are truncated.
 - Attach small UTF-8 text/CSV/Markdown/SQL/JSON files as visible question text, within the same 4,000-character limit. Attachments are not executed, imported, or separately uploaded.
 - Existing `/api/execute-query/` and `/api/query-history/` are retained for legacy clients; new chat and viewer APIs use positional rows to preserve duplicate join columns.
 
@@ -76,4 +76,4 @@ Python tests cover validation, application routes, authentication, CSRF, XSS pre
 
 For real PostgreSQL integration tests, create a **disposable empty test database**, run `tests/postgres_fixture.sql` as its administrator, set `TEST_BUSINESS_DB_URI` to the fixture's read-only `assistant_reader` login, and rerun `manage.py test`. Set a password and appropriate authentication rules for the test user if required. The tests verify actual schema discovery, permission enforcement, connection cleanup, joins, filters, result caps, and a complete SQL query flow with mocked and local HTTP-stub Ollama responses. Do not run the fixture against production.
 
-Before merging, manually validate the interface in a real browser with your actual PostgreSQL schema and a running Ollama model. Model-generated SQL can be imperfect and some advanced PostgreSQL functions are intentionally blocked by the conservative validator. Table results and export limits are intentional safeguards.
+For production use, validate the interface with your actual PostgreSQL schema and a running Ollama model. Automated tests use a disposable database and an Ollama-compatible HTTP stub; they do not validate model accuracy. Model-generated SQL can be imperfect and some advanced PostgreSQL functions are intentionally blocked by the conservative validator. Table results and export limits are intentional safeguards.

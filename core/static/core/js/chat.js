@@ -5,7 +5,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const send = $('chat-send-button'), search = $('chat-search-input'), title = $('active-chat-title');
     const empty = $('no-messages-empty-state').cloneNode(true);
     const noChats = $('no-chats-empty-state').cloneNode(true);
-    let active = null, busy = false, revision = 0, listRevision = 0, searchTimer;
+    let active = null, busy = false, revision = 0, listRevision = 0, searchTimer, readingAttachment = false;
     const params = new URLSearchParams(location.search);
     function setBusy(value) {
         busy = value;
@@ -18,7 +18,7 @@ document.addEventListener('DOMContentLoaded', () => {
         $('chat-character-counter').textContent = input.value.length + ' / 4000';
         input.style.height = 'auto';
         input.style.height = Math.min(input.scrollHeight, 180) + 'px';
-        send.disabled = busy || !input.value.trim();
+        send.disabled = busy || readingAttachment || !input.value.trim() || input.value.length > 4000;
     }
     function setActive(chat) {
         active = chat?.id || null;
@@ -59,7 +59,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 list.append(node);
             }
             if (!data.chats.length) { const li = document.createElement('li'); li.append(noChats.cloneNode(true)); list.append(li); }
-        } catch(e) { status('chat-status', e.message); }
+        } catch(e) { if (current === listRevision) status('chat-status', e.message); }
     }
     function earlierControl(data) {
         if (!data.older_messages || !data.oldest_id) return;
@@ -78,7 +78,7 @@ document.addEventListener('DOMContentLoaded', () => {
         inner().prepend(button);
     }
     async function openChat(id) {
-        if (busy) return;
+        if (busy || readingAttachment) return;
         const current = ++revision;
         setBusy(true); status('chat-status','Loading conversation…');
         const prior = [...conversation.childNodes];
@@ -97,7 +97,7 @@ document.addEventListener('DOMContentLoaded', () => {
     input.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (!send.disabled) $('chat-input-form').requestSubmit(); } });
     $('chat-input-form').addEventListener('submit', async e => {
         e.preventDefault();
-        const message = input.value.trim(); if (!message || busy) return;
+        const message = input.value.trim(); if (!message || busy || readingAttachment || message.length > 4000) return;
         setBusy(true); status('chat-status','');
         // A temporary escaped user bubble provides immediate feedback.
         const temp = document.createElement('div'); temp.className = 'message message-user';
@@ -113,13 +113,13 @@ document.addEventListener('DOMContentLoaded', () => {
         finally { setBusy(false); input.focus(); }
     });
     $('new-chat-button').addEventListener('click', async () => {
-        if (busy) return;
+        if (busy || readingAttachment) return;
         setBusy(true);
         try { const data = await request('/api/chats/',{method:'POST'}); setActive(data.chat); showEmpty(); input.value=''; status('chat-status',''); await refreshList(); }
         catch(e) { status('chat-status',e.message); } finally { setBusy(false); input.focus(); }
     });
     list.addEventListener('click', async e => {
-        if (busy) return;
+        if (busy || readingAttachment) return;
         const remove = e.target.closest('[data-delete-id]'), select = e.target.closest('[data-chat-id]');
         if (remove) {
             if (!confirm('Delete this conversation? Audit records will be retained.')) return;
@@ -130,13 +130,14 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     search.addEventListener('input', () => { clearTimeout(searchTimer); searchTimer=setTimeout(refreshList,200); });
     conversation.addEventListener('click', async e => {
-        const button = e.target.closest('button[id^="message-"]'); if (!button || busy) return;
+        const button = e.target.closest('button[id^="message-"]'); if (!button || busy || readingAttachment) return;
         const match = button.id.match(/^message-(copy|regenerate|thumbs-up|thumbs-down)-(\d+)$/);
         if (!match) return;
         const [, action, id] = match;
         try {
             if (action === 'copy') {
-                const text = $('message-assistant-content-'+id).innerText;
+                const target = $('message-assistant-content-'+id);
+                const text = target.innerText || target.textContent;
                 await navigator.clipboard.writeText(text); status('chat-status','Response copied.');
             } else if (action === 'regenerate') {
                 setBusy(true); const loading = pending();
@@ -144,17 +145,19 @@ document.addEventListener('DOMContentLoaded', () => {
                 finally { loading.remove(); setBusy(false); }
             } else {
                 const value = button.getAttribute('aria-pressed') === 'true' ? '' : action === 'thumbs-up' ? 'up' : 'down';
-                button.disabled = true;
+                const buttons = [$('message-thumbs-up-'+id), $('message-thumbs-down-'+id)];
+                buttons.forEach(b => b.disabled = true);
                 try { const data = await request('/api/messages/'+id+'/feedback/',{method:'POST',body:{feedback:value}});
-                    $('message-thumbs-up-'+id).setAttribute('aria-pressed',String(data.feedback==='up'));
-                    $('message-thumbs-down-'+id).setAttribute('aria-pressed',String(data.feedback==='down'));
-                } finally { button.disabled=false; }
+                    buttons[0].setAttribute('aria-pressed',String(data.feedback==='up'));
+                    buttons[1].setAttribute('aria-pressed',String(data.feedback==='down'));
+                } finally { buttons.forEach(b => b.disabled = false); }
             }
         } catch(err) { status('chat-status',err.message); }
     });
     $('chat-attachment-button').addEventListener('click', () => $('chat-file-input').click());
     $('chat-file-input').addEventListener('change', async e => {
-        const file=e.target.files[0]; e.target.value=''; if (!file || busy) return;
+        const file=e.target.files[0]; e.target.value=''; if (!file || busy || readingAttachment) return;
+        readingAttachment = true; $('chat-attachment-button').disabled = true; syncInput();
         try {
             if (!/\.(txt|csv|md|sql|json)$/i.test(file.name) || file.size>16000) throw new Error('Attach a small UTF-8 text, CSV, Markdown, SQL or JSON file.');
             const content = new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());
@@ -162,6 +165,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (attached.length>4000 || content.includes('\0')) throw new Error('Attachment and question must fit within 4000 characters.');
             input.value=attached; syncInput(); status('chat-status','Attachment added to the message text. Review before sending.');
         } catch(err) { status('chat-status',err.message); }
+        finally { readingAttachment = false; $('chat-attachment-button').disabled = busy; syncInput(); }
     });
     request('/api/health/').then(data => {
         $('chat-model-badge').textContent=data.ai==='preset_demo'?'Preset SQL demo (no AI)':data.database==='connected' && data.ai==='ready'?'Database and AI ready':'Check connections in Settings';

@@ -20,7 +20,10 @@ class AIOrchestrator:
         try:
             response = requests.post(f"{settings.OLLAMA_URL}/api/generate", json=payload, timeout=(5, settings.OLLAMA_TIMEOUT))
             response.raise_for_status()
-            raw = response.json().get("response", "")
+            data = response.json()
+            if not isinstance(data, dict):
+                raise RuntimeError("AI returned an invalid response.")
+            raw = data.get("response", "")
             if not isinstance(raw, str) or not raw.strip():
                 raise RuntimeError("AI returned an empty query.")
             return raw

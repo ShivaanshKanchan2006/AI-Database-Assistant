@@ -45,4 +45,6 @@ def prepare():
 
 if __name__ == "__main__":
     prepare()
+    from deployment.smoke import verify
+    verify()
     os.execvp("gunicorn", ["gunicorn", "ai_db_assistant.wsgi:application", "--bind", "0.0.0.0:" + os.getenv("PORT", "10000"), "--workers", "1", "--threads", "4", "--timeout", "120"])
